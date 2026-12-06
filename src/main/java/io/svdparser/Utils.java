@@ -4,8 +4,11 @@
  */
 package io.svdparser;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -14,6 +17,9 @@ import org.w3c.dom.Node;
  * This is a class containing miscellaneous SVD parsing functions and helpers.
  */
 public class Utils {
+	private static final Pattern SCALED_NON_NEGATIVE_INTEGER_PATTERN = Pattern
+			.compile("\\+?(0[xX][0-9a-fA-F]+|#[01]+|[0-9]+)([kKmMgGtT])?");
+
 	static List<Element> getFirstOrderChildElementsByTagName(Element parent, String name) {
 		List<Element> nodeList = new ArrayList<>();
 		for (Node child = parent.getFirstChild(); child != null; child = child.getNextSibling())
@@ -29,6 +35,73 @@ public class Utils {
 		if (elements.size() > 1)
 			throw new SvdParserException("More than one " + name + " element in " + parent.getNodeName() + "!");
 		return elements.get(0);
+	}
+
+	/**
+	 * Parse a CMSIS-SVD {@code scaledNonNegativeInteger} value.
+	 * <p>
+	 * The value may be decimal, hexadecimal prefixed with {@code 0x}/{@code 0X},
+	 * or binary prefixed with {@code #}. An optional leading {@code +} is
+	 * accepted. The value may also end in a magnitude suffix: {@code k} or
+	 * {@code K} (2^10), {@code m} or {@code M} (2^20), {@code g} or {@code G}
+	 * (2^30), or {@code t} or {@code T} (2^40).
+	 *
+	 * @param value The SVD text value.
+	 * @return The parsed numeric value, with any scale suffix applied.
+	 * @throws SvdParserException if the value is null, malformed, or exceeds 64
+	 *                             bits.
+	 */
+	static long parseScaledNonNegativeInteger(String value) throws SvdParserException {
+		if (value == null)
+			throw new SvdParserException("Cannot parse a null scaledNonNegativeInteger value!");
+
+		Matcher matcher = SCALED_NON_NEGATIVE_INTEGER_PATTERN.matcher(value.trim());
+		if (!matcher.matches())
+			throw new SvdParserException("Invalid scaledNonNegativeInteger value: \"" + value + "\"");
+
+		String number = matcher.group(1);
+		int scaleShift = 0;
+		String suffix = matcher.group(2);
+		if (suffix != null) {
+			switch (suffix.charAt(0)) {
+			case 'k':
+			case 'K':
+				scaleShift = 10;
+				break;
+			case 'm':
+			case 'M':
+				scaleShift = 20;
+				break;
+			case 'g':
+			case 'G':
+				scaleShift = 30;
+				break;
+			case 't':
+			case 'T':
+				scaleShift = 40;
+				break;
+			}
+		}
+
+		int radix = 10;
+		if (number.startsWith("#")) {
+			radix = 2;
+			number = number.substring(1);
+		} else if (number.startsWith("0x") || number.startsWith("0X")) {
+			radix = 16;
+			number = number.substring(2);
+		}
+
+		try {
+			BigInteger parsed = new BigInteger(number, radix);
+			if (scaleShift > 0)
+				parsed = parsed.shiftLeft(scaleShift);
+			if (parsed.bitLength() > Long.SIZE)
+				throw new SvdParserException("scaledNonNegativeInteger value out of range: \"" + value + "\"");
+			return parsed.longValue();
+		} catch (NumberFormatException e) {
+			throw new SvdParserException("Invalid scaledNonNegativeInteger value: \"" + value + "\"", e);
+		}
 	}
 
 	static SvdPeripheral getPeripheralFromName(List<SvdPeripheral> periphs, String name) {
