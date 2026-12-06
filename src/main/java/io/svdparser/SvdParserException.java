@@ -19,4 +19,14 @@ public class SvdParserException extends RuntimeException {
 	public SvdParserException(String string) {
 		super(string);
 	}
+
+	/**
+	 * Create an SvdParserException from an error message and an underlying cause.
+	 *
+	 * @param string Error message.
+	 * @param cause  Underlying cause.
+	 */
+	public SvdParserException(String string, Throwable cause) {
+		super(string, cause);
+	}
 }
