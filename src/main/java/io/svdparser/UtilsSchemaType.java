@@ -14,7 +14,11 @@ import java.util.regex.Pattern;
 final class UtilsSchemaType {
 	private static final Pattern SCALED_NON_NEGATIVE_INTEGER_PATTERN = Pattern
 			.compile("\\+?(0[xX][0-9a-fA-F]+|#[01]+|[0-9]+)([kKmMgGtT])?");
-	private static final int SCALED_NON_NEGATIVE_INTEGER_MAX_BITS = 64;
+	private static final Pattern ENUMERATED_VALUE_DATA_TYPE_PATTERN = Pattern
+			.compile("\\+?(?:0[xX](?<hex>[0-9a-fA-F]+)|(?:#|0b)(?<bin>[01xX]+)|(?<dec>[0-9]+))");
+
+	// No SVD quantity is wider than this, so wider values are rejected.
+	private static final int MAX_BITS = 64;
 
 	private UtilsSchemaType() {
 	}
@@ -82,8 +86,62 @@ final class UtilsSchemaType {
 		// The pattern only lets through digits that are valid for the radix, so the
 		// conversion itself cannot fail; only the range has to be checked.
 		BigInteger parsed = new BigInteger(number, radix).shiftLeft(scaleShift);
-		if (parsed.bitLength() > SCALED_NON_NEGATIVE_INTEGER_MAX_BITS)
+		if (parsed.bitLength() > MAX_BITS)
 			throw new SvdParserException("scaledNonNegativeInteger value out of range: \"" + value + "\"");
 		return parsed;
+	}
+
+	/**
+	 * A number in which some bits may be marked as don't-care. It stands for every
+	 * number that agrees with {@code value} on the bits that are not set in
+	 * {@code dontCareMask}.
+	 *
+	 * @param value        The number, with every don't-care bit as 0.
+	 * @param dontCareMask A mask with a 1 at every don't-care bit; zero when the
+	 *                     number is fully specified.
+	 */
+	record MaskedValue(BigInteger value, BigInteger dontCareMask) {
+	}
+
+	/**
+	 * Parse a CMSIS-SVD {@code enumeratedValueDataType} value.
+	 * <p>
+	 * The value may be decimal, hexadecimal prefixed with {@code 0x}/{@code 0X},
+	 * or binary prefixed with {@code #} or {@code 0b}. An optional leading
+	 * {@code +} is accepted. A binary value may use {@code x} or {@code X} in
+	 * place of a digit to mark that bit as don't-care.
+	 * <p>
+	 * Values wider than 64 bits are rejected.
+	 *
+	 * @param value The SVD text value.
+	 * @return The parsed number and the mask of its don't-care bits.
+	 * @throws SvdParserException if the value is null, malformed, or does not fit
+	 *                            in 64 bits.
+	 */
+	static MaskedValue parseEnumeratedValueDataType(String value) throws SvdParserException {
+		if (value == null)
+			throw new SvdParserException("Cannot parse a null enumeratedValueDataType value!");
+
+		Matcher matcher = ENUMERATED_VALUE_DATA_TYPE_PATTERN.matcher(value.trim());
+		if (!matcher.matches())
+			throw new SvdParserException("Invalid enumeratedValueDataType value: \"" + value + "\"");
+
+		// As above, the pattern only lets through digits that are valid for the
+		// radix, so only the range has to be checked.
+		BigInteger parsed;
+		BigInteger dontCareMask = BigInteger.ZERO;
+		if (matcher.group("hex") != null) {
+			parsed = new BigInteger(matcher.group("hex"), 16);
+		} else if (matcher.group("bin") != null) {
+			String digits = matcher.group("bin");
+			parsed = new BigInteger(digits.replaceAll("[xX]", "0"), 2);
+			dontCareMask = new BigInteger(digits.replace('1', '0').replaceAll("[xX]", "1"), 2);
+		} else {
+			parsed = new BigInteger(matcher.group("dec"), 10);
+		}
+
+		if (parsed.bitLength() > MAX_BITS || dontCareMask.bitLength() > MAX_BITS)
+			throw new SvdParserException("enumeratedValueDataType value out of range: \"" + value + "\"");
+		return new MaskedValue(parsed, dontCareMask);
 	}
 }

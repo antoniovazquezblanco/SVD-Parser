@@ -17,6 +17,10 @@ class UtilsSchemaTypeTest {
 		return BigInteger.valueOf(value);
 	}
 
+	private static UtilsSchemaType.MaskedValue masked(long value, long dontCareMask) {
+		return new UtilsSchemaType.MaskedValue(big(value), big(dontCareMask));
+	}
+
 	@Test
 	void testDecimalValues() throws SvdParserException {
 		assertEquals(big(0), UtilsSchemaType.parseScaledNonNegativeInteger("0"));
@@ -139,5 +143,137 @@ class UtilsSchemaTypeTest {
 		// Toshiba/M369.svd, resetValue: does not fit in a signed long.
 		assertEquals(BigInteger.ONE.shiftLeft(64).subtract(big(15)),
 				UtilsSchemaType.parseScaledNonNegativeInteger("0xfffffffffffffff1"));
+	}
+
+	@Test
+	void testEnumeratedValueFullySpecifiedValues() throws SvdParserException {
+		assertEquals(masked(0, 0), UtilsSchemaType.parseEnumeratedValueDataType("0"));
+		assertEquals(masked(15, 0), UtilsSchemaType.parseEnumeratedValueDataType("15"));
+		assertEquals(masked(15, 0), UtilsSchemaType.parseEnumeratedValueDataType("+15"));
+		assertEquals(masked(15, 0), UtilsSchemaType.parseEnumeratedValueDataType("0xF"));
+		assertEquals(masked(15, 0), UtilsSchemaType.parseEnumeratedValueDataType("0Xf"));
+		assertEquals(masked(15, 0), UtilsSchemaType.parseEnumeratedValueDataType("#1111"));
+		assertEquals(masked(15, 0), UtilsSchemaType.parseEnumeratedValueDataType("0b1111"));
+		assertEquals(masked(15, 0), UtilsSchemaType.parseEnumeratedValueDataType("+0b1111"));
+
+		// Decimal even with a leading zero; Java's Long.decode would read octal.
+		assertEquals(masked(10, 0), UtilsSchemaType.parseEnumeratedValueDataType("010"));
+
+		// Binary; Java's Long.decode would read "#" as a hexadecimal prefix.
+		assertEquals(masked(2, 0), UtilsSchemaType.parseEnumeratedValueDataType("#10"));
+
+		// Binary, although "b" and "1" are also hexadecimal digits.
+		assertEquals(masked(1, 0), UtilsSchemaType.parseEnumeratedValueDataType("0b1"));
+	}
+
+	@Test
+	void testEnumeratedValueDontCareBits() throws SvdParserException {
+		// The "0x" after the "#" is a zero and a don't-care bit, not a hexadecimal
+		// prefix.
+		assertEquals(masked(0b00, 0b01), UtilsSchemaType.parseEnumeratedValueDataType("#0x"));
+		assertEquals(masked(0b10, 0b01), UtilsSchemaType.parseEnumeratedValueDataType("#1x"));
+		assertEquals(masked(0b0100, 0b1011), UtilsSchemaType.parseEnumeratedValueDataType("#x1xx"));
+		assertEquals(masked(0b0100, 0b0011), UtilsSchemaType.parseEnumeratedValueDataType("0b01xx"));
+
+		// Upper case, and every bit don't-care.
+		assertEquals(masked(0b0100, 0b0011), UtilsSchemaType.parseEnumeratedValueDataType("0b01XX"));
+		assertEquals(masked(0b00, 0b11), UtilsSchemaType.parseEnumeratedValueDataType("#xX"));
+	}
+
+	@Test
+	void testEnumeratedValueWhitespaceIsIgnored() throws SvdParserException {
+		assertEquals(masked(15, 0), UtilsSchemaType.parseEnumeratedValueDataType("  15  "));
+		assertEquals(masked(0b00, 0b01), UtilsSchemaType.parseEnumeratedValueDataType("\n#0x\t"));
+	}
+
+	@Test
+	void testEnumeratedValueInvalidValues() {
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType(null));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType(""));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("  "));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("-1"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("++1"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("0x"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("#"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("0b"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("x"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("1.5"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("0xGG"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("#12"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("0b12"));
+
+		// Not part of the type: an upper case binary prefix, a scale suffix, and
+		// don't-care digits outside binary values.
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("0B1"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("1k"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("0x1X"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseEnumeratedValueDataType("1x"));
+	}
+
+	@Test
+	void testEnumeratedValueLargeValuesAreNeverNegative() throws SvdParserException {
+		BigInteger max = BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE);
+
+		assertEquals(new UtilsSchemaType.MaskedValue(max, BigInteger.ZERO),
+				UtilsSchemaType.parseEnumeratedValueDataType("0xFFFFFFFFFFFFFFFF"));
+		assertEquals(new UtilsSchemaType.MaskedValue(max, BigInteger.ZERO),
+				UtilsSchemaType.parseEnumeratedValueDataType("#" + "1".repeat(64)));
+		assertEquals(new UtilsSchemaType.MaskedValue(BigInteger.ZERO, max),
+				UtilsSchemaType.parseEnumeratedValueDataType("#" + "x".repeat(64)));
+	}
+
+	@Test
+	void testEnumeratedValueOutOfRangeValues() {
+		assertThrows(SvdParserException.class,
+				() -> UtilsSchemaType.parseEnumeratedValueDataType("0x10000000000000000"));
+		assertThrows(SvdParserException.class,
+				() -> UtilsSchemaType.parseEnumeratedValueDataType("18446744073709551616"));
+
+		// 65 binary digits, with the top one set or don't-care.
+		assertThrows(SvdParserException.class,
+				() -> UtilsSchemaType.parseEnumeratedValueDataType("#1" + "0".repeat(64)));
+		assertThrows(SvdParserException.class,
+				() -> UtilsSchemaType.parseEnumeratedValueDataType("#x" + "0".repeat(64)));
+	}
+
+	/**
+	 * Enumerated value literals taken verbatim from files in the cmsis-svd-data
+	 * collection (https://github.com/cmsis-svd/cmsis-svd-data). The comment on
+	 * each line names a file the literal was found in.
+	 */
+	@Test
+	void testEnumeratedValueRealWorldValues() throws SvdParserException {
+		// Freescale/MK60D10.svd; also the literal reported in issue #101.
+		assertEquals(masked(0b00, 0b01), UtilsSchemaType.parseEnumeratedValueDataType("#0x"));
+
+		// NXP/MIMXRT1062.svd: only bit 0 is described.
+		assertEquals(masked(0b0001, 0b1110), UtilsSchemaType.parseEnumeratedValueDataType("#xxx1"));
+
+		// Freescale/MKV56F22.svd: only bit 2 is described.
+		assertEquals(masked(0b0100, 0b1011), UtilsSchemaType.parseEnumeratedValueDataType("#x1xx"));
+
+		// Freescale/MKW21Z4.svd: six don't-care bits, the most found in a literal.
+		assertEquals(masked(0b1000000, 0b0111111), UtilsSchemaType.parseEnumeratedValueDataType("#1xxxxxx"));
+
+		// Infineon/TLE985x.svd: "0b" prefix and upper case don't-care bits.
+		assertEquals(masked(0b0100, 0b0011), UtilsSchemaType.parseEnumeratedValueDataType("0b01XX"));
+
+		// Infineon/XMC4400.svd: "#" prefix and an upper case don't-care bit.
+		assertEquals(masked(0b0000, 0b0001), UtilsSchemaType.parseEnumeratedValueDataType("#000X"));
+
+		// Allwinner-Community/D1-H.svd: "0b" prefix and a lower case don't-care bit.
+		assertEquals(masked(0b10, 0b01), UtilsSchemaType.parseEnumeratedValueDataType("0b1x"));
+
+		// Freescale/MK66F18.svd: binary 2, not hexadecimal 16.
+		assertEquals(masked(2, 0), UtilsSchemaType.parseEnumeratedValueDataType("#10"));
+
+		// Infineon/XMC4800.svd: fully specified binary with the "0b" prefix.
+		assertEquals(masked(0, 0), UtilsSchemaType.parseEnumeratedValueDataType("0b00"));
+
+		// Atmel/ATSAMA5D34.svd: decimal with a leading zero.
+		assertEquals(masked(0, 0), UtilsSchemaType.parseEnumeratedValueDataType("00"));
+
+		// AlifSemi/AE512F80F55D5AS_HP.svd: the largest value found.
+		assertEquals(masked(0xFFFFFFFFL, 0), UtilsSchemaType.parseEnumeratedValueDataType("0xFFFFFFFF"));
 	}
 }
