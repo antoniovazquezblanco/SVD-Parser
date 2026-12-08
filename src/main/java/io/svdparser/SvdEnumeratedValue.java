@@ -56,7 +56,7 @@ public class SvdEnumeratedValue {
 		Boolean isDefault = false;
 		Element isDefaultElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "isDefault");
 		if (isDefaultElement != null)
-			isDefault = Boolean.parseBoolean(isDefaultElement.getTextContent());
+			isDefault = UtilsSchemaType.parseBoolean(isDefaultElement.getTextContent());
 
 		return new SvdEnumeratedValue(name, description, value, dontCareMask, isDefault);
 	}
