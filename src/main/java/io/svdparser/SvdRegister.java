@@ -59,39 +59,39 @@ public class SvdRegister {
 			throw new SvdParserException("Cannot build an SvdRegister from a " + el.getNodeName() + " node!");
 
 		// Parse dim elements
-		Element dimElement = Utils.getSingleFirstOrderChildElementByTagName(el, "dim");
+		Element dimElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dim");
 		Integer dim = (dimElement != null) ? Integer.decode(dimElement.getTextContent()) : 1;
-		Element dimIncrementElement = Utils.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
+		Element dimIncrementElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
 		Integer dimIncrement = (dimIncrementElement != null) ? Integer.decode(dimIncrementElement.getTextContent()) : 0;
 
 		// Get a name
-		Element nameElement = Utils.getSingleFirstOrderChildElementByTagName(el, "name");
+		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
 		String name = nameElement.getTextContent();
 
 		// Get a description
-		Element descriptionElement = Utils.getSingleFirstOrderChildElementByTagName(el, "description");
+		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
 		String description = (descriptionElement != null) ? descriptionElement.getTextContent() : null;
 
 		// Get the size
-		Element sizeElement = Utils.getSingleFirstOrderChildElementByTagName(el, "size");
+		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
 		if (sizeElement != null)
 			defaultSize = Integer.decode(sizeElement.getTextContent());
 
 		// Get the offset
-		Element offsetElement = Utils.getSingleFirstOrderChildElementByTagName(el, "addressOffset");
+		Element offsetElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "addressOffset");
 		Integer offset = Integer.decode(offsetElement.getTextContent());
 
 		// Parse access (register-level overrides inherited default)
 		SvdAccess access = defaultAccess;
-		Element accessElement = Utils.getSingleFirstOrderChildElementByTagName(el, "access");
+		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
 		if (accessElement != null)
 			access = SvdAccess.fromString(accessElement.getTextContent());
 
 		// Parse fields
 		List<SvdField> fields = new ArrayList<SvdField>();
-		Element fieldsElement = Utils.getSingleFirstOrderChildElementByTagName(el, "fields");
+		Element fieldsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "fields");
 		if (fieldsElement != null) {
-			for (Element e : Utils.getFirstOrderChildElementsByTagName(fieldsElement, "field")) {
+			for (Element e : UtilsElement.getFirstOrderChildElementsByTagName(fieldsElement, "field")) {
 				fields.add(SvdField.fromElement(e, access));
 			}
 		}

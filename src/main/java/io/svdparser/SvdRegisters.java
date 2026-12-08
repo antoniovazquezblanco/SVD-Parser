@@ -35,11 +35,11 @@ public class SvdRegisters {
 			throw new SvdParserException("Cannot build an SvdRegisters from a " + el.getNodeName() + " node!");
 
 		// Process cluster children
-		for (Element c : Utils.getFirstOrderChildElementsByTagName(el, "cluster"))
+		for (Element c : UtilsElement.getFirstOrderChildElementsByTagName(el, "cluster"))
 			registers.addAll(SvdCluster.fromElement(c, defaultSize, defaultAccess));
 
 		// Process register children
-		for (Element r : Utils.getFirstOrderChildElementsByTagName(el, "register"))
+		for (Element r : UtilsElement.getFirstOrderChildElementsByTagName(el, "register"))
 			registers.addAll(SvdRegister.fromElement(r, defaultSize, defaultAccess));
 
 		return registers;

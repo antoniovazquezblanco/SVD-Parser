@@ -65,21 +65,21 @@ public class SvdCluster {
 			throw new SvdParserException("Cannot build an SvdCluster from a " + el.getNodeName() + " node!");
 
 		// Parse dim elements
-		Element dimElement = Utils.getSingleFirstOrderChildElementByTagName(el, "dim");
+		Element dimElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dim");
 		int dim = (dimElement != null) ? Integer.decode(dimElement.getTextContent()) : 1;
-		Element dimIncrementElement = Utils.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
+		Element dimIncrementElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
 		int dimIncrement = (dimIncrementElement != null) ? Integer.decode(dimIncrementElement.getTextContent()) : 0;
 
 		// Parse name and address offset
-		String name = Utils.getSingleFirstOrderChildElementByTagName(el, "name").getTextContent();
+		String name = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name").getTextContent();
 		int clusterOffset = Integer
-				.decode(Utils.getSingleFirstOrderChildElementByTagName(el, "addressOffset").getTextContent());
+				.decode(UtilsElement.getSingleFirstOrderChildElementByTagName(el, "addressOffset").getTextContent());
 
 		// Parse size/access overrides from the cluster
-		Element sizeElement = Utils.getSingleFirstOrderChildElementByTagName(el, "size");
+		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
 		if (sizeElement != null)
 			defaultSize = Integer.decode(sizeElement.getTextContent());
-		Element accessElement = Utils.getSingleFirstOrderChildElementByTagName(el, "access");
+		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
 		if (accessElement != null)
 			defaultAccess = SvdAccess.fromString(accessElement.getTextContent());
 
@@ -92,11 +92,11 @@ public class SvdCluster {
 			int effectiveBase = baseOffset + clusterOffset + i * dimIncrement;
 
 			// Process nested clusters
-			for (Element c : Utils.getFirstOrderChildElementsByTagName(el, "cluster"))
+			for (Element c : UtilsElement.getFirstOrderChildElementsByTagName(el, "cluster"))
 				registers.addAll(SvdCluster.fromElement(c, defaultSize, defaultAccess, effectiveBase, clusterPrefix));
 
 			// Process registers
-			for (Element r : Utils.getFirstOrderChildElementsByTagName(el, "register"))
+			for (Element r : UtilsElement.getFirstOrderChildElementsByTagName(el, "register"))
 				registers.addAll(SvdRegister.fromElement(r, defaultSize, defaultAccess, effectiveBase, clusterPrefix));
 		}
 		return registers;

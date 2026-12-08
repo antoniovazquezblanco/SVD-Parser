@@ -42,12 +42,12 @@ public class SvdField {
 			throw new SvdParserException("Cannot build an SvdField from a " + el.getNodeName() + " node!");
 
 		// Get name
-		Element nameElement = Utils.getSingleFirstOrderChildElementByTagName(el, "name");
+		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
 		String name = nameElement.getTextContent();
 
 		// Get description
 		String description = null;
-		Element descriptionElement = Utils.getSingleFirstOrderChildElementByTagName(el, "description");
+		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
 		if (descriptionElement != null)
 			description = descriptionElement.getTextContent();
 
@@ -57,8 +57,8 @@ public class SvdField {
 		Integer bitWidth = null;
 
 		// Try to parse bitRangeLsbMsbStyle
-		Element bitOffsetElement = Utils.getSingleFirstOrderChildElementByTagName(el, "bitOffset");
-		Element bitWidthElement = Utils.getSingleFirstOrderChildElementByTagName(el, "bitWidth");
+		Element bitOffsetElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "bitOffset");
+		Element bitWidthElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "bitWidth");
 		if (bitOffsetElement != null && bitWidthElement != null) {
 			bitOffset = Integer.decode(bitOffsetElement.getTextContent());
 			bitWidth = Integer.decode(bitWidthElement.getTextContent());
@@ -66,8 +66,8 @@ public class SvdField {
 
 		// Try to parse bitRangeLsbMsbStyle
 		if (bitOffset == null || bitWidth == null) {
-			Element lsbElement = Utils.getSingleFirstOrderChildElementByTagName(el, "lsb");
-			Element msbElement = Utils.getSingleFirstOrderChildElementByTagName(el, "msb");
+			Element lsbElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "lsb");
+			Element msbElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "msb");
 			if (lsbElement != null && msbElement != null) {
 				int lsb = Integer.decode(lsbElement.getTextContent());
 				int msb = Integer.decode(msbElement.getTextContent());
@@ -78,7 +78,7 @@ public class SvdField {
 
 		// Try to parse bitRangePattern
 		if (bitOffset == null || bitWidth == null) {
-			Element bitRangeElement = Utils.getSingleFirstOrderChildElementByTagName(el, "bitRange");
+			Element bitRangeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "bitRange");
 			if (bitRangeElement != null) {
 				String bitRangeStr = bitRangeElement.getTextContent();
 				if (bitRangeStr != null) {
@@ -95,14 +95,14 @@ public class SvdField {
 
 		// Parse access
 		SvdAccess access = defaultAccess;
-		Element accessElement = Utils.getSingleFirstOrderChildElementByTagName(el, "access");
+		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
 		if (accessElement != null)
 			access = SvdAccess.fromString(accessElement.getTextContent());
 
 		// Parse enumeratedValues (a field may have up to two blocks: one for read, one
 		// for write)
 		List<SvdEnumeratedValues> enumeratedValues = null;
-		for (Element evsElement : Utils.getFirstOrderChildElementsByTagName(el, "enumeratedValues")) {
+		for (Element evsElement : UtilsElement.getFirstOrderChildElementsByTagName(el, "enumeratedValues")) {
 			if (enumeratedValues == null)
 				enumeratedValues = new ArrayList<>();
 			enumeratedValues.add(SvdEnumeratedValues.fromElement(evsElement));

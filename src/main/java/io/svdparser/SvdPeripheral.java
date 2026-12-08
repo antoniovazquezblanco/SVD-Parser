@@ -44,69 +44,69 @@ public class SvdPeripheral {
 
 		// Get a name. The name is parsed first to be able to provide better error msg
 		// on derivedFrom parsing...
-		Element nameElement = Utils.getSingleFirstOrderChildElementByTagName(el, "name");
+		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
 		String name = nameElement.getTextContent();
 
 		// Check if the peripheral derives from any other...
 		SvdPeripheral derivedFrom = null;
 		String derivedFromName = el.getAttribute("derivedFrom");
 		if (derivedFromName != null && !derivedFromName.equals("")) {
-			derivedFrom = Utils.getPeripheralFromName(otherPeriphs, derivedFromName);
+			derivedFrom = getPeripheralFromName(otherPeriphs, derivedFromName);
 			if (derivedFrom == null)
 				throw new SvdParserException(
 						"Cannot find peripheral " + derivedFromName + " to derive " + name + " from...");
 		}
 
 		// Parse dim elements
-		Element dimElement = Utils.getSingleFirstOrderChildElementByTagName(el, "dim");
+		Element dimElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dim");
 		Integer dim = (dimElement != null) ? Integer.decode(dimElement.getTextContent()) : 1;
-		Element dimIncrementElement = Utils.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
+		Element dimIncrementElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
 		Integer dimIncrement = (dimIncrementElement != null) ? Integer.decode(dimIncrementElement.getTextContent()) : 0;
 
 		// Get version
 		String version = null;
-		Element versionElement = Utils.getSingleFirstOrderChildElementByTagName(el, "version");
+		Element versionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "version");
 		if (versionElement != null)
 			version = versionElement.getTextContent();
 
 		// Get description
 		String description = null;
-		Element descriptionElement = Utils.getSingleFirstOrderChildElementByTagName(el, "description");
+		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
 		if (descriptionElement != null)
 			description = descriptionElement.getTextContent();
 
 		// Get group name
 		String groupName = null;
-		Element groupNameElement = Utils.getSingleFirstOrderChildElementByTagName(el, "groupName");
+		Element groupNameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "groupName");
 		if (groupNameElement != null)
 			groupName = groupNameElement.getTextContent();
 
 		// Get the base addr
-		Element baseAddrElement = Utils.getSingleFirstOrderChildElementByTagName(el, "baseAddress");
+		Element baseAddrElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "baseAddress");
 		Long baseAddr = Long.decode(baseAddrElement.getTextContent());
 
 		// Try to parse a size element
-		Element sizeElement = Utils.getSingleFirstOrderChildElementByTagName(el, "size");
+		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
 		if (sizeElement != null)
 			defaultSize = Integer.decode(sizeElement.getTextContent());
 
 		// Peripheral-level access overrides the device default
-		Element accessElement = Utils.getSingleFirstOrderChildElementByTagName(el, "access");
+		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
 		if (accessElement != null)
 			defaultAccess = SvdAccess.fromString(accessElement.getTextContent());
 
 		// Parse address blocks
 		List<SvdAddressBlock> addressBlocks = new ArrayList<>();
-		for (Element e : Utils.getFirstOrderChildElementsByTagName(el, "addressBlock"))
+		for (Element e : UtilsElement.getFirstOrderChildElementsByTagName(el, "addressBlock"))
 			addressBlocks.add(SvdAddressBlock.fromElement(e));
 
 		// Parse interrupts
 		List<SvdInterrupt> interrupts = new ArrayList<>();
-		for (Element e : Utils.getFirstOrderChildElementsByTagName(el, "interrupt"))
+		for (Element e : UtilsElement.getFirstOrderChildElementsByTagName(el, "interrupt"))
 			interrupts.add(SvdInterrupt.fromElement(e));
 
 		// Parse registers and clusters
-		Element registersElement = Utils.getSingleFirstOrderChildElementByTagName(el, "registers");
+		Element registersElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "registers");
 		List<SvdRegister> registers = SvdRegisters.fromElement(registersElement, defaultSize, defaultAccess);
 
 		ArrayList<SvdPeripheral> periph = new ArrayList<SvdPeripheral>();
@@ -117,6 +117,15 @@ public class SvdPeripheral {
 					baseAddr + addrIncrement, addressBlocks, interrupts, registers));
 		}
 		return periph;
+	}
+
+	private static SvdPeripheral getPeripheralFromName(List<SvdPeripheral> periphs, String name) {
+		if (periphs == null)
+			return null;
+		for (SvdPeripheral p : periphs)
+			if (p.getName().equals(name))
+				return p;
+		return null;
 	}
 
 	private SvdPeripheral(SvdPeripheral derivedFrom, String name, String version, String description, String groupName,

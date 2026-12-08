@@ -35,37 +35,38 @@ public class SvdCpu {
 			throw new SvdParserException("Cannot build an SvdCpu from a " + el.getNodeName() + " node!");
 
 		String name = null;
-		Element nameElement = Utils.getSingleFirstOrderChildElementByTagName(el, "name");
+		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
 		if (nameElement != null)
 			name = nameElement.getTextContent();
 
 		String revision = null;
-		Element revisionElement = Utils.getSingleFirstOrderChildElementByTagName(el, "revision");
+		Element revisionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "revision");
 		if (revisionElement != null)
 			revision = revisionElement.getTextContent();
 
 		String endian = null;
-		Element endianElement = Utils.getSingleFirstOrderChildElementByTagName(el, "endian");
+		Element endianElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "endian");
 		if (endianElement != null)
 			endian = endianElement.getTextContent();
 
 		Boolean mpuPresent = null;
-		Element mpuPresentElement = Utils.getSingleFirstOrderChildElementByTagName(el, "mpuPresent");
+		Element mpuPresentElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "mpuPresent");
 		if (mpuPresentElement != null)
 			mpuPresent = Boolean.parseBoolean(mpuPresentElement.getTextContent());
 
 		Boolean fpuPresent = null;
-		Element fpuPresentElement = Utils.getSingleFirstOrderChildElementByTagName(el, "fpuPresent");
+		Element fpuPresentElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "fpuPresent");
 		if (fpuPresentElement != null)
 			fpuPresent = Boolean.parseBoolean(fpuPresentElement.getTextContent());
 
 		Integer nvicPrioBits = null;
-		Element nvicPrioBitsElement = Utils.getSingleFirstOrderChildElementByTagName(el, "nvicPrioBits");
+		Element nvicPrioBitsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "nvicPrioBits");
 		if (nvicPrioBitsElement != null)
 			nvicPrioBits = Integer.decode(nvicPrioBitsElement.getTextContent());
 
 		Boolean vendorSystickConfig = null;
-		Element vendorSystickConfigElement = Utils.getSingleFirstOrderChildElementByTagName(el, "vendorSystickConfig");
+		Element vendorSystickConfigElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el,
+				"vendorSystickConfig");
 		if (vendorSystickConfigElement != null)
 			vendorSystickConfig = Boolean.parseBoolean(vendorSystickConfigElement.getTextContent());
 
