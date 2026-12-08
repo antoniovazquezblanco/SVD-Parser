@@ -19,6 +19,7 @@ import org.w3c.dom.Node;
 public class Utils {
 	private static final Pattern SCALED_NON_NEGATIVE_INTEGER_PATTERN = Pattern
 			.compile("\\+?(0[xX][0-9a-fA-F]+|#[01]+|[0-9]+)([kKmMgGtT])?");
+	private static final int SCALED_NON_NEGATIVE_INTEGER_MAX_BITS = 64;
 
 	static List<Element> getFirstOrderChildElementsByTagName(Element parent, String name) {
 		List<Element> nodeList = new ArrayList<>();
@@ -45,13 +46,18 @@ public class Utils {
 	 * accepted. The value may also end in a magnitude suffix: {@code k} or
 	 * {@code K} (2^10), {@code m} or {@code M} (2^20), {@code g} or {@code G}
 	 * (2^30), or {@code t} or {@code T} (2^40).
+	 * <p>
+	 * The schema sets no upper limit on the value, so the result is returned as a
+	 * {@link BigInteger} and is never negative. Values wider than 64 bits are
+	 * rejected, as no SVD quantity is wider than that. Callers are expected to
+	 * narrow the result to the range of the element they are parsing.
 	 *
 	 * @param value The SVD text value.
 	 * @return The parsed numeric value, with any scale suffix applied.
-	 * @throws SvdParserException if the value is null, malformed, or exceeds 64
-	 *                             bits.
+	 * @throws SvdParserException if the value is null, malformed, or does not fit
+	 *                            in 64 bits once the scale suffix is applied.
 	 */
-	static long parseScaledNonNegativeInteger(String value) throws SvdParserException {
+	static BigInteger parseScaledNonNegativeInteger(String value) throws SvdParserException {
 		if (value == null)
 			throw new SvdParserException("Cannot parse a null scaledNonNegativeInteger value!");
 
@@ -92,16 +98,12 @@ public class Utils {
 			number = number.substring(2);
 		}
 
-		try {
-			BigInteger parsed = new BigInteger(number, radix);
-			if (scaleShift > 0)
-				parsed = parsed.shiftLeft(scaleShift);
-			if (parsed.bitLength() > Long.SIZE)
-				throw new SvdParserException("scaledNonNegativeInteger value out of range: \"" + value + "\"");
-			return parsed.longValue();
-		} catch (NumberFormatException e) {
-			throw new SvdParserException("Invalid scaledNonNegativeInteger value: \"" + value + "\"", e);
-		}
+		// The pattern only lets through digits that are valid for the radix, so the
+		// conversion itself cannot fail; only the range has to be checked.
+		BigInteger parsed = new BigInteger(number, radix).shiftLeft(scaleShift);
+		if (parsed.bitLength() > SCALED_NON_NEGATIVE_INTEGER_MAX_BITS)
+			throw new SvdParserException("scaledNonNegativeInteger value out of range: \"" + value + "\"");
+		return parsed;
 	}
 
 	static SvdPeripheral getPeripheralFromName(List<SvdPeripheral> periphs, String name) {
