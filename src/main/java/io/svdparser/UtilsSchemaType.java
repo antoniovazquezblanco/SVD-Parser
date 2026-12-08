@@ -5,37 +5,18 @@
 package io.svdparser;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-
 /**
- * This is a class containing miscellaneous SVD parsing functions and helpers.
+ * Parsers for the value types defined by the CMSIS-SVD schema.
  */
-public class Utils {
+final class UtilsSchemaType {
 	private static final Pattern SCALED_NON_NEGATIVE_INTEGER_PATTERN = Pattern
 			.compile("\\+?(0[xX][0-9a-fA-F]+|#[01]+|[0-9]+)([kKmMgGtT])?");
 	private static final int SCALED_NON_NEGATIVE_INTEGER_MAX_BITS = 64;
 
-	static List<Element> getFirstOrderChildElementsByTagName(Element parent, String name) {
-		List<Element> nodeList = new ArrayList<>();
-		for (Node child = parent.getFirstChild(); child != null; child = child.getNextSibling())
-			if (child.getNodeType() == Node.ELEMENT_NODE && name.equals(child.getNodeName()))
-				nodeList.add((Element) child);
-		return nodeList;
-	}
-
-	static Element getSingleFirstOrderChildElementByTagName(Element parent, String name) throws SvdParserException {
-		List<Element> elements = Utils.getFirstOrderChildElementsByTagName(parent, name);
-		if (elements.size() == 0)
-			return null;
-		if (elements.size() > 1)
-			throw new SvdParserException("More than one " + name + " element in " + parent.getNodeName() + "!");
-		return elements.get(0);
+	private UtilsSchemaType() {
 	}
 
 	/**
@@ -104,14 +85,5 @@ public class Utils {
 		if (parsed.bitLength() > SCALED_NON_NEGATIVE_INTEGER_MAX_BITS)
 			throw new SvdParserException("scaledNonNegativeInteger value out of range: \"" + value + "\"");
 		return parsed;
-	}
-
-	static SvdPeripheral getPeripheralFromName(List<SvdPeripheral> periphs, String name) {
-		if (periphs == null)
-			return null;
-		for (SvdPeripheral p : periphs)
-			if (p.getName().equals(name))
-				return p;
-		return null;
 	}
 }

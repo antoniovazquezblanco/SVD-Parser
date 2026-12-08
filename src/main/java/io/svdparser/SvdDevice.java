@@ -81,70 +81,70 @@ public class SvdDevice {
 
 		// Parse device info
 		String vendor = null;
-		Element vendorElement = Utils.getSingleFirstOrderChildElementByTagName(el, "vendor");
+		Element vendorElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "vendor");
 		if (vendorElement != null)
 			vendor = vendorElement.getTextContent();
 
 		String vendorID = null;
-		Element vendorIDElement = Utils.getSingleFirstOrderChildElementByTagName(el, "vendorID");
+		Element vendorIDElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "vendorID");
 		if (vendorIDElement != null)
 			vendorID = vendorIDElement.getTextContent();
 
 		String name = null;
-		Element nameElement = Utils.getSingleFirstOrderChildElementByTagName(el, "name");
+		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
 		if (nameElement != null)
 			name = nameElement.getTextContent();
 
 		String series = null;
-		Element seriesElement = Utils.getSingleFirstOrderChildElementByTagName(el, "series");
+		Element seriesElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "series");
 		if (seriesElement != null)
 			series = seriesElement.getTextContent();
 
 		String version = null;
-		Element versionElement = Utils.getSingleFirstOrderChildElementByTagName(el, "version");
+		Element versionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "version");
 		if (versionElement != null)
 			version = versionElement.getTextContent();
 
 		String description = null;
-		Element descriptionElement = Utils.getSingleFirstOrderChildElementByTagName(el, "description");
+		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
 		if (descriptionElement != null)
 			description = descriptionElement.getTextContent();
 
 		String licenseText = null;
-		Element licenseTextElement = Utils.getSingleFirstOrderChildElementByTagName(el, "licenseText");
+		Element licenseTextElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "licenseText");
 		if (licenseTextElement != null)
 			licenseText = licenseTextElement.getTextContent();
 
 		// Parse CPU info
-		Element cpuElement = Utils.getSingleFirstOrderChildElementByTagName(el, "cpu");
+		Element cpuElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "cpu");
 		SvdCpu cpu = SvdCpu.fromElement(cpuElement);
 
 		Integer addressUnitBits = null;
-		Element addressUnitBitsElement = Utils.getSingleFirstOrderChildElementByTagName(el, "addressUnitBits");
+		Element addressUnitBitsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "addressUnitBits");
 		if (addressUnitBitsElement != null)
 			addressUnitBits = Integer.decode(addressUnitBitsElement.getTextContent());
 
 		Integer width = null;
-		Element widthElement = Utils.getSingleFirstOrderChildElementByTagName(el, "width");
+		Element widthElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "width");
 		if (widthElement != null)
 			width = Integer.decode(widthElement.getTextContent());
 
 		// Try to parse a size element
-		Element sizeElement = Utils.getSingleFirstOrderChildElementByTagName(el, "size");
+		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
 		Integer defaultSize = -1;
 		if (sizeElement != null)
 			defaultSize = Integer.decode(sizeElement.getTextContent());
 
 		// Parse device-level access default
 		SvdAccess defaultAccess = null;
-		Element accessElement = Utils.getSingleFirstOrderChildElementByTagName(el, "access");
+		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
 		if (accessElement != null)
 			defaultAccess = SvdAccess.fromString(accessElement.getTextContent());
 
 		// Parse peripherals info
-		Element peripheralsElement = Utils.getSingleFirstOrderChildElementByTagName(el, "peripherals");
+		Element peripheralsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "peripherals");
 		List<SvdPeripheral> periphs = new ArrayList<>();
-		for (Element e : Utils.getFirstOrderChildElementsByTagName(peripheralsElement, "peripheral"))
+		for (Element e : UtilsElement.getFirstOrderChildElementsByTagName(peripheralsElement, "peripheral"))
 			periphs.addAll(SvdPeripheral.fromElement(e, defaultSize, defaultAccess, periphs));
 
 		// Return the new SVD device

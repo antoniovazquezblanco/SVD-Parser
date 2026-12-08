@@ -31,21 +31,21 @@ public class SvdEnumeratedValue {
 		if (!el.getNodeName().equals("enumeratedValue"))
 			throw new SvdParserException("Cannot build an SvdEnumeratedValue from a " + el.getNodeName() + " node!");
 
-		Element nameElement = Utils.getSingleFirstOrderChildElementByTagName(el, "name");
+		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
 		String name = nameElement.getTextContent();
 
 		String description = null;
-		Element descriptionElement = Utils.getSingleFirstOrderChildElementByTagName(el, "description");
+		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
 		if (descriptionElement != null)
 			description = descriptionElement.getTextContent();
 
 		Long value = null;
-		Element valueElement = Utils.getSingleFirstOrderChildElementByTagName(el, "value");
+		Element valueElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "value");
 		if (valueElement != null)
 			value = Long.decode(valueElement.getTextContent());
 
 		Boolean isDefault = false;
-		Element isDefaultElement = Utils.getSingleFirstOrderChildElementByTagName(el, "isDefault");
+		Element isDefaultElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "isDefault");
 		if (isDefaultElement != null)
 			isDefault = Boolean.parseBoolean(isDefaultElement.getTextContent());
 
