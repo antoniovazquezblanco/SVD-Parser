@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device schemaVersion="1.3" xmlns:xs="http://www.w3.org/2001/XMLSchema-instance">
+  <name>EnumeratedValueFormatsTest</name>
+  <version>1.0</version>
+  <description>Minimal test for the number formats of an enumeratedValue value (hex, decimal, binary, don't-care bits)</description>
+  <addressUnitBits>8</addressUnitBits>
+  <width>32</width>
+  <peripherals>
+    <peripheral>
+      <name>PERIPH0</name>
+      <description>Test peripheral</description>
+      <baseAddress>0x40000000</baseAddress>
+      <addressBlock>
+        <offset>0</offset>
+        <size>0x100</size>
+        <usage>registers</usage>
+      </addressBlock>
+      <registers>
+        <register>
+          <name>CTRL</name>
+          <description>Control register</description>
+          <addressOffset>0x0</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <fields>
+            <!-- One entry per way of writing a fully specified value. -->
+            <field>
+              <name>FORMATS</name>
+              <description>Fully specified values</description>
+              <lsb>0</lsb>
+              <msb>3</msb>
+              <enumeratedValues>
+                <enumeratedValue>
+                  <name>Hexadecimal</name>
+                  <description>Value 12</description>
+                  <value>0xC</value>
+                </enumeratedValue>
+                <enumeratedValue>
+                  <name>Decimal</name>
+                  <description>Value 3</description>
+                  <value>3</value>
+                </enumeratedValue>
+                <enumeratedValue>
+                  <name>DecimalLeadingZero</name>
+                  <description>Value 10, as a leading zero does not make it octal</description>
+                  <value>010</value>
+                </enumeratedValue>
+                <enumeratedValue>
+                  <name>BinaryHash</name>
+                  <description>Value 5, as a hash marks a binary value and not a hexadecimal one</description>
+                  <value>#0101</value>
+                </enumeratedValue>
+                <enumeratedValue>
+                  <name>BinaryZeroB</name>
+                  <description>Value 6</description>
+                  <value>0b0110</value>
+                </enumeratedValue>
+              </enumeratedValues>
+            </field>
+            <!--
+              Binary values in which x marks a don't-care bit, so one entry
+              stands for several field values. The last entry is the default
+              one, which has no value at all.
+            -->
+            <field>
+              <name>DONTCARE</name>
+              <description>Values with don't-care bits</description>
+              <lsb>4</lsb>
+              <msb>7</msb>
+              <enumeratedValues>
+                <enumeratedValue>
+                  <name>Off</name>
+                  <description>Value 0 only</description>
+                  <value>#0000</value>
+                </enumeratedValue>
+                <enumeratedValue>
+                  <name>Low</name>
+                  <description>Values 4 to 7</description>
+                  <value>#01xx</value>
+                </enumeratedValue>
+                <enumeratedValue>
+                  <name>High</name>
+                  <description>Values 8, 9, 12 and 13</description>
+                  <value>0b1X0X</value>
+                </enumeratedValue>
+                <enumeratedValue>
+                  <name>Reserved</name>
+                  <description>Every other value</description>
+                  <isDefault>true</isDefault>
+                </enumeratedValue>
+              </enumeratedValues>
+            </field>
+          </fields>
+        </register>
+      </registers>
+    </peripheral>
+  </peripherals>
+</device>
