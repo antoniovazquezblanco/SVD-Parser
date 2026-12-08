@@ -5,7 +5,9 @@
 package io.svdparser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
 
@@ -275,5 +277,45 @@ class UtilsSchemaTypeTest {
 
 		// AlifSemi/AE512F80F55D5AS_HP.svd: the largest value found.
 		assertEquals(masked(0xFFFFFFFFL, 0), UtilsSchemaType.parseEnumeratedValueDataType("0xFFFFFFFF"));
+	}
+
+	@Test
+	void testBooleanValues() throws SvdParserException {
+		assertTrue(UtilsSchemaType.parseBoolean("true"));
+		assertFalse(UtilsSchemaType.parseBoolean("false"));
+
+		// Written as numbers in files such as Nordic/nrf52.svd and
+		// GigaDevice/GD32VF103.svd; Java's Boolean.parseBoolean would interpret "1"
+		// as false.
+		assertTrue(UtilsSchemaType.parseBoolean("1"));
+		assertFalse(UtilsSchemaType.parseBoolean("0"));
+	}
+
+	@Test
+	void testBooleanWhitespaceIsIgnored() throws SvdParserException {
+		assertTrue(UtilsSchemaType.parseBoolean("  true  "));
+		assertFalse(UtilsSchemaType.parseBoolean("\n0\t"));
+	}
+
+	@Test
+	void testBooleanInvalidValues() {
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean(null));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean(""));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("  "));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("ture"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("yes"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("2"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("-1"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("true false"));
+
+		// Not part of the type: upper case letters, and other ways of writing the
+		// numbers one and zero.
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("True"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("TRUE"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("FALSE"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("01"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("+1"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("0x1"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("#1"));
 	}
 }

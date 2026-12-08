@@ -52,12 +52,12 @@ public class SvdCpu {
 		Boolean mpuPresent = null;
 		Element mpuPresentElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "mpuPresent");
 		if (mpuPresentElement != null)
-			mpuPresent = Boolean.parseBoolean(mpuPresentElement.getTextContent());
+			mpuPresent = UtilsSchemaType.parseBoolean(mpuPresentElement.getTextContent());
 
 		Boolean fpuPresent = null;
 		Element fpuPresentElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "fpuPresent");
 		if (fpuPresentElement != null)
-			fpuPresent = Boolean.parseBoolean(fpuPresentElement.getTextContent());
+			fpuPresent = UtilsSchemaType.parseBoolean(fpuPresentElement.getTextContent());
 
 		Integer nvicPrioBits = null;
 		Element nvicPrioBitsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "nvicPrioBits");
@@ -68,7 +68,7 @@ public class SvdCpu {
 		Element vendorSystickConfigElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el,
 				"vendorSystickConfig");
 		if (vendorSystickConfigElement != null)
-			vendorSystickConfig = Boolean.parseBoolean(vendorSystickConfigElement.getTextContent());
+			vendorSystickConfig = UtilsSchemaType.parseBoolean(vendorSystickConfigElement.getTextContent());
 
 		return new SvdCpu(name, revision, endian, mpuPresent, fpuPresent, nvicPrioBits, vendorSystickConfig);
 	}

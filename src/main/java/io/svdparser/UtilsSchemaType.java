@@ -144,4 +144,31 @@ final class UtilsSchemaType {
 			throw new SvdParserException("enumeratedValueDataType value out of range: \"" + value + "\"");
 		return new MaskedValue(parsed, dontCareMask);
 	}
+
+	/**
+	 * Parse an XML Schema {@code boolean} value, which is the type of every
+	 * CMSIS-SVD boolean element.
+	 * <p>
+	 * The value is one of {@code true}, {@code false}, {@code 1} or {@code 0},
+	 * in lower case.
+	 *
+	 * @param value The SVD text value.
+	 * @return The parsed boolean value.
+	 * @throws SvdParserException if the value is null or malformed.
+	 */
+	static boolean parseBoolean(String value) throws SvdParserException {
+		if (value == null)
+			throw new SvdParserException("Cannot parse a null boolean value!");
+
+		switch (value.trim()) {
+		case "true":
+		case "1":
+			return true;
+		case "false":
+		case "0":
+			return false;
+		default:
+			throw new SvdParserException("Invalid boolean value: \"" + value + "\"");
+		}
+	}
 }
