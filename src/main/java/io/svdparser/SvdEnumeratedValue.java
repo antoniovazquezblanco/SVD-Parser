@@ -15,6 +15,7 @@ public class SvdEnumeratedValue {
 	private String mName;
 	private String mDescription;
 	private Long mValue;
+	private Long mDontCareMask;
 	private Boolean mIsDefault;
 
 	/**
@@ -40,22 +41,31 @@ public class SvdEnumeratedValue {
 			description = descriptionElement.getTextContent();
 
 		Long value = null;
+		Long dontCareMask = null;
 		Element valueElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "value");
-		if (valueElement != null)
-			value = Long.decode(valueElement.getTextContent());
+		if (valueElement != null) {
+			String text = valueElement.getTextContent();
+			UtilsSchemaType.MaskedValue parsed = UtilsSchemaType.parseEnumeratedValueDataType(text);
+			// A Long holds 63 bits before it turns negative.
+			if (parsed.value().bitLength() >= Long.SIZE || parsed.dontCareMask().bitLength() >= Long.SIZE)
+				throw new SvdParserException("Enumerated value does not fit in 63 bits: \"" + text + "\"");
+			value = parsed.value().longValue();
+			dontCareMask = parsed.dontCareMask().longValue();
+		}
 
 		Boolean isDefault = false;
 		Element isDefaultElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "isDefault");
 		if (isDefaultElement != null)
 			isDefault = Boolean.parseBoolean(isDefaultElement.getTextContent());
 
-		return new SvdEnumeratedValue(name, description, value, isDefault);
+		return new SvdEnumeratedValue(name, description, value, dontCareMask, isDefault);
 	}
 
-	private SvdEnumeratedValue(String name, String description, Long value, Boolean isDefault) {
+	private SvdEnumeratedValue(String name, String description, Long value, Long dontCareMask, Boolean isDefault) {
 		mName = name;
 		mDescription = description;
 		mValue = value;
+		mDontCareMask = dontCareMask;
 		mIsDefault = isDefault;
 	}
 
@@ -80,10 +90,36 @@ public class SvdEnumeratedValue {
 	/**
 	 * Get the numeric value.
 	 *
-	 * @return The numeric value, or null if not specified.
+	 * @return The numeric value with any don't-care bit read as 0, or null if not
+	 *         specified.
 	 */
 	public Long getValue() {
 		return mValue;
+	}
+
+	/**
+	 * Get the mask of the don't-care bits of the value. A value written as
+	 * {@code #1x} has value 2 and mask 1.
+	 *
+	 * @return A mask with a bit set for every don't-care bit, zero if the value
+	 *         has none, or null if no value is specified.
+	 */
+	public Long getDontCareMask() {
+		return mDontCareMask;
+	}
+
+	/**
+	 * Check whether this entry describes a field value, ignoring the don't-care
+	 * bits.
+	 *
+	 * @param fieldValue The field value to check.
+	 * @return True if the field value matches this entry. Always false if no
+	 *         value is specified, as for the default entry.
+	 */
+	public boolean matches(long fieldValue) {
+		if (mValue == null)
+			return false;
+		return (fieldValue & ~mDontCareMask) == mValue;
 	}
 
 	/**
@@ -102,6 +138,8 @@ public class SvdEnumeratedValue {
 			sb.append(", description=\"" + mDescription + "\"");
 		if (mValue != null)
 			sb.append(", value=0x" + Long.toHexString(mValue));
+		if (mDontCareMask != null && mDontCareMask != 0)
+			sb.append(", dontCareMask=0x" + Long.toHexString(mDontCareMask));
 		if (Boolean.TRUE.equals(mIsDefault))
 			sb.append(", isDefault=true");
 		sb.append("}");
