@@ -70,6 +70,12 @@ class SvdEnumeratedValuesTest {
 	}
 
 	@Test
+	void testEnumeratedValuesUsageWhitespaceIsIgnored() throws SvdParserException {
+		assertEquals(SvdEnumeratedValuesUsage.READ, SvdEnumeratedValuesUsage.fromString(" read "));
+		assertThrows(SvdParserException.class, () -> SvdEnumeratedValuesUsage.fromString("re ad"));
+	}
+
+	@Test
 	void testEnumeratedValuesName() throws ParserConfigurationException, SvdParserException {
 		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
 		Element el = doc.createElement("enumeratedValues");

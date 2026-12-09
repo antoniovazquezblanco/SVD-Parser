@@ -29,6 +29,14 @@ class SvdAddressBlockTest {
 	}
 
 	@Test
+	void testUsageWhitespaceIsIgnored()
+			throws SAXException, IOException, ParserConfigurationException, SvdParserException {
+		SvdAddressBlock block = addressBlockOf("<offset>0</offset><size>0x400</size><usage> registers </usage>");
+
+		assertEquals("registers", block.getUsage());
+	}
+
+	@Test
 	void testMissingElementIsRejected() {
 		SvdParserException e = assertThrows(SvdParserException.class,
 				() -> addressBlockOf("<size>0x400</size><usage>registers</usage>"));

@@ -40,8 +40,10 @@ public enum SvdEnumeratedValuesUsage {
 	 * @throws SvdParserException if the value does not match any known usage.
 	 */
 	public static SvdEnumeratedValuesUsage fromString(String value) throws SvdParserException {
+		// The type is an xs:token, so the whitespace around the value is ignored.
+		String token = (value != null) ? value.trim() : null;
 		for (SvdEnumeratedValuesUsage u : values())
-			if (u.mSvdValue.equals(value))
+			if (u.mSvdValue.equals(token))
 				return u;
 		throw new SvdParserException("Unknown enumeratedValues usage: \"" + value + "\"");
 	}
