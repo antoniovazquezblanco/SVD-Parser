@@ -39,12 +39,39 @@ class SvdInterruptTest {
 	}
 
 	@Test
+	void testValueFormats() throws SAXException, IOException, ParserConfigurationException, SvdParserException {
+		assertEquals(16, valueOf("16"));
+		// STMicro/STM32L552.svd writes values such as "011" and "018", which are
+		// decimal and not octal.
+		assertEquals(11, valueOf("011"));
+		assertEquals(18, valueOf("018"));
+		// TexasInstruments/CC13x0.svd writes them in hexadecimal.
+		assertEquals(4, valueOf("0x4"));
+	}
+
+	@Test
+	void testInvalidValueIsRejected() {
+		// An interrupt number is never negative.
+		SvdParserException e = assertThrows(SvdParserException.class, () -> valueOf("-1"));
+		assertEquals("/interrupt[IRQ]/value: Invalid scaledNonNegativeInteger value: \"-1\"", e.getMessage());
+
+		e = assertThrows(SvdParserException.class, () -> valueOf("sixteen"));
+		assertEquals("/interrupt[IRQ]/value: Invalid scaledNonNegativeInteger value: \"sixteen\"", e.getMessage());
+	}
+
+	@Test
 	void testMissingElementIsRejected() {
 		SvdParserException e = assertThrows(SvdParserException.class, () -> interruptOf("<value>28</value>"));
 		assertEquals("/interrupt: Missing name element", e.getMessage());
 
 		e = assertThrows(SvdParserException.class, () -> interruptOf("<name>UART0_RX</name>"));
 		assertEquals("/interrupt[UART0_RX]: Missing value element", e.getMessage());
+	}
+
+	// The value of an interrupt whose value element has the given text.
+	private static Integer valueOf(String text)
+			throws SAXException, IOException, ParserConfigurationException, SvdParserException {
+		return interruptOf("<name>IRQ</name><value>" + text + "</value>").getValue();
 	}
 
 	// An interrupt with the given child elements.

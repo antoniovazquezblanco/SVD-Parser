@@ -34,8 +34,9 @@ public class SvdInterrupt {
 
 		String description = UtilsElement.getSingleFirstOrderChildElementText(el, "description");
 
-		// The value is an xs:integer, which has no accessor yet.
-		Integer value = Integer.decode(UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "value"));
+		// The schema types the value as xs:integer, but real files also write it in
+		// hexadecimal, so it is read as every other number.
+		Integer value = UtilsElement.getRequiredSingleFirstOrderChildElementInt(el, "value");
 
 		return new SvdInterrupt(name, description, value);
 	}
