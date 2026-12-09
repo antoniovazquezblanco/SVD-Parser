@@ -34,41 +34,13 @@ public class SvdCpu {
 		if (!el.getNodeName().equals("cpu"))
 			throw new SvdParserException("Cannot build an SvdCpu from a " + el.getNodeName() + " node!");
 
-		String name = null;
-		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
-		if (nameElement != null)
-			name = nameElement.getTextContent();
-
-		String revision = null;
-		Element revisionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "revision");
-		if (revisionElement != null)
-			revision = revisionElement.getTextContent();
-
-		String endian = null;
-		Element endianElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "endian");
-		if (endianElement != null)
-			endian = endianElement.getTextContent();
-
-		Boolean mpuPresent = null;
-		Element mpuPresentElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "mpuPresent");
-		if (mpuPresentElement != null)
-			mpuPresent = UtilsSchemaType.parseBoolean(mpuPresentElement.getTextContent());
-
-		Boolean fpuPresent = null;
-		Element fpuPresentElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "fpuPresent");
-		if (fpuPresentElement != null)
-			fpuPresent = UtilsSchemaType.parseBoolean(fpuPresentElement.getTextContent());
-
-		Integer nvicPrioBits = null;
-		Element nvicPrioBitsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "nvicPrioBits");
-		if (nvicPrioBitsElement != null)
-			nvicPrioBits = Integer.decode(nvicPrioBitsElement.getTextContent());
-
-		Boolean vendorSystickConfig = null;
-		Element vendorSystickConfigElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el,
-				"vendorSystickConfig");
-		if (vendorSystickConfigElement != null)
-			vendorSystickConfig = UtilsSchemaType.parseBoolean(vendorSystickConfigElement.getTextContent());
+		String name = UtilsElement.getSingleFirstOrderChildElementText(el, "name");
+		String revision = UtilsElement.getSingleFirstOrderChildElementText(el, "revision");
+		String endian = UtilsElement.getSingleFirstOrderChildElementText(el, "endian");
+		Boolean mpuPresent = UtilsElement.getSingleFirstOrderChildElementBoolean(el, "mpuPresent");
+		Boolean fpuPresent = UtilsElement.getSingleFirstOrderChildElementBoolean(el, "fpuPresent");
+		Integer nvicPrioBits = UtilsElement.getSingleFirstOrderChildElementInt(el, "nvicPrioBits");
+		Boolean vendorSystickConfig = UtilsElement.getSingleFirstOrderChildElementBoolean(el, "vendorSystickConfig");
 
 		return new SvdCpu(name, revision, endian, mpuPresent, fpuPresent, nvicPrioBits, vendorSystickConfig);
 	}
