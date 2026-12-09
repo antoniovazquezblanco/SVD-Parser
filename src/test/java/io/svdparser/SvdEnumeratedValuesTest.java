@@ -70,6 +70,18 @@ class SvdEnumeratedValuesTest {
 	}
 
 	@Test
+	void testEnumeratedValuesName() throws ParserConfigurationException, SvdParserException {
+		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+		Element el = doc.createElement("enumeratedValues");
+
+		// The name of a group is optional.
+		assertNull(SvdEnumeratedValues.fromElement(el).getName());
+
+		el.appendChild(doc.createElement("name")).setTextContent("TimerEnable");
+		assertEquals("TimerEnable", SvdEnumeratedValues.fromElement(el).getName());
+	}
+
+	@Test
 	void testEnumeratedValueFormats()
 			throws SAXException, IOException, ParserConfigurationException, SvdParserException {
 		SvdDevice dev = SvdDevice.fromFile(new File("src/test/resources/19_enumerated_value_formats.svd"));
