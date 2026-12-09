@@ -107,7 +107,7 @@ public class SvdDevice {
 			defaultAccess = SvdAccess.fromString(accessText);
 
 		// Parse peripherals info
-		Element peripheralsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "peripherals");
+		Element peripheralsElement = UtilsElement.getRequiredSingleFirstOrderChildElementByTagName(el, "peripherals");
 		List<SvdPeripheral> periphs = new ArrayList<>();
 		for (Element e : UtilsElement.getFirstOrderChildElementsByTagName(peripheralsElement, "peripheral"))
 			periphs.addAll(SvdPeripheral.fromElement(e, defaultSize, defaultAccess, periphs));

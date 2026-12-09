@@ -37,6 +37,20 @@ final class UtilsElement {
 	}
 
 	/**
+	 * Get a single first order child element that must be present.
+	 *
+	 * @param parent The parent element.
+	 * @param name   The tag name of the child element.
+	 * @return The child element.
+	 * @throws SvdParserException if there is not exactly one such child element.
+	 */
+	static Element getRequiredSingleFirstOrderChildElementByTagName(Element parent, String name)
+			throws SvdParserException {
+		return requireSingleFirstOrderChildElement(parent, name,
+				getSingleFirstOrderChildElementByTagName(parent, name));
+	}
+
+	/**
 	 * Get the text of a single first order child element.
 	 *
 	 * @param parent The parent element.
