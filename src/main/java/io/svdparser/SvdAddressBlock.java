@@ -34,16 +34,13 @@ public class SvdAddressBlock {
 			throw new SvdParserException("Cannot build an SvdAddressBlock from a " + el.getNodeName() + " node!");
 
 		// Offset
-		Element offsetElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "offset");
-		Long offset = Long.decode(offsetElement.getTextContent());
+		Long offset = UtilsElement.getRequiredSingleFirstOrderChildElementLong(el, "offset");
 
 		// Size
-		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
-		Long size = Long.decode(sizeElement.getTextContent());
+		Long size = UtilsElement.getRequiredSingleFirstOrderChildElementLong(el, "size");
 
 		// Usage
-		Element usageElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "usage");
-		String usage = usageElement.getTextContent();
+		String usage = UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "usage");
 
 		return new SvdAddressBlock(offset, size, usage);
 	}
