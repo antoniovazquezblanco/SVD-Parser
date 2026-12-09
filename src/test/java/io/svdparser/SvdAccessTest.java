@@ -21,6 +21,14 @@ class SvdAccessTest {
 	}
 
 	@Test
+	void testWhitespaceIsIgnored() throws SvdParserException {
+		// ArteryTek/AT32F415xx_v2.svd writes "read-write " with a space at the end.
+		assertEquals(SvdAccess.READ_WRITE, SvdAccess.fromString("read-write "));
+		assertEquals(SvdAccess.READ_ONLY, SvdAccess.fromString("\n  read-only\n"));
+		assertThrows(SvdParserException.class, () -> SvdAccess.fromString("read write"));
+	}
+
+	@Test
 	void testCaseInsensitive() throws SvdParserException {
 		assertEquals(SvdAccess.READ_ONLY, SvdAccess.fromString("READ-ONLY"));
 		assertEquals(SvdAccess.WRITE_ONCE, SvdAccess.fromString("writeonce"));

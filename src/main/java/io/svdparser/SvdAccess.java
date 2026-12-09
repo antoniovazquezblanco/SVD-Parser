@@ -66,11 +66,13 @@ public enum SvdAccess {
 	 * @throws SvdParserException if the value does not match any known access type.
 	 */
 	public static SvdAccess fromString(String value) throws SvdParserException {
+		// The type is an xs:token, so the whitespace around the value is ignored.
+		String token = (value != null) ? value.trim() : null;
 		for (SvdAccess access : values()) {
-			if (access.mSvdValue.equalsIgnoreCase(value))
+			if (access.mSvdValue.equalsIgnoreCase(token))
 				return access;
 			for (String alias : access.mAliases)
-				if (alias.equalsIgnoreCase(value))
+				if (alias.equalsIgnoreCase(token))
 					return access;
 		}
 		throw new SvdParserException("Unknown access value: \"" + value + "\"");

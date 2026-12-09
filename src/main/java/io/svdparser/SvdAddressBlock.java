@@ -39,8 +39,8 @@ public class SvdAddressBlock {
 		// Size
 		Long size = UtilsElement.getRequiredSingleFirstOrderChildElementLong(el, "size");
 
-		// Usage
-		String usage = UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "usage");
+		// Usage. The type is an xs:token, so the whitespace around it is ignored.
+		String usage = UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "usage").trim();
 
 		return new SvdAddressBlock(offset, size, usage);
 	}
