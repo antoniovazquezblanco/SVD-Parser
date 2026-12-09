@@ -16,6 +16,7 @@ final class UtilsSchemaType {
 			.compile("\\+?(0[xX][0-9a-fA-F]+|#[01]+|[0-9]+)([kKmMgGtT])?");
 	private static final Pattern ENUMERATED_VALUE_DATA_TYPE_PATTERN = Pattern
 			.compile("\\+?(?:0[xX](?<hex>[0-9a-fA-F]+)|(?:#|0b)(?<bin>[01xX]+)|(?<dec>[0-9]+))");
+	private static final Pattern BIT_RANGE_TYPE_PATTERN = Pattern.compile("\\[([0-6]?[0-9]):([0-6]?[0-9])\\]");
 
 	// No SVD quantity is wider than this, so wider values are rejected.
 	private static final int MAX_BITS = 64;
@@ -170,5 +171,34 @@ final class UtilsSchemaType {
 		default:
 			throw new SvdParserException("Invalid boolean value: \"" + value + "\"");
 		}
+	}
+
+	/**
+	 * A range of bits, from the most to the least significant one.
+	 *
+	 * @param msb The position of the most significant bit.
+	 * @param lsb The position of the least significant bit.
+	 */
+	record BitRange(int msb, int lsb) {
+	}
+
+	/**
+	 * Parse a CMSIS-SVD {@code bitRangeType} value, written as
+	 * {@code [msb:lsb]} with bit positions of one or two decimal digits, from 0
+	 * to 69.
+	 *
+	 * @param value The SVD text value.
+	 * @return The parsed bit range.
+	 * @throws SvdParserException if the value is null or malformed.
+	 */
+	static BitRange parseBitRangeType(String value) throws SvdParserException {
+		if (value == null)
+			throw new SvdParserException("Cannot parse a null bitRangeType value!");
+
+		Matcher matcher = BIT_RANGE_TYPE_PATTERN.matcher(value.trim());
+		if (!matcher.matches())
+			throw new SvdParserException("Invalid bitRangeType value: \"" + value + "\"");
+
+		return new BitRange(Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)));
 	}
 }
