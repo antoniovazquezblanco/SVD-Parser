@@ -55,6 +55,16 @@ class SvdDeviceTest {
 	}
 
 	@Test
+	void testDeviceWithoutPeripheralsIsRejected() throws ParserConfigurationException {
+		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+		Element el = doc.createElement("device");
+		el.appendChild(doc.createElement("name")).setTextContent("DEVICE0");
+
+		SvdParserException e = assertThrows(SvdParserException.class, () -> SvdDevice.fromElement(el));
+		assertEquals("/device: Missing peripherals element", e.getMessage());
+	}
+
+	@Test
 	void testInvalidValueIsRejected() throws ParserConfigurationException {
 		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
 		Element el = doc.createElement("device");

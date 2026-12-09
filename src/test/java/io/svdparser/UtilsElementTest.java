@@ -220,6 +220,12 @@ class UtilsElementTest {
 				() -> UtilsElement.getRequiredSingleFirstOrderChildElementText(register, "access"));
 		assertEquals("/register[CTRL]: Missing access element", e.getMessage());
 
+		assertEquals("size",
+				UtilsElement.getRequiredSingleFirstOrderChildElementByTagName(register, "size").getNodeName());
+		e = assertThrows(SvdParserException.class,
+				() -> UtilsElement.getRequiredSingleFirstOrderChildElementByTagName(register, "fields"));
+		assertEquals("/register[CTRL]: Missing fields element", e.getMessage());
+
 		e = assertThrows(SvdParserException.class,
 				() -> UtilsElement.getRequiredSingleFirstOrderChildElementInt(register, "addressOffset"));
 		assertEquals("/register[CTRL]: Missing addressOffset element", e.getMessage());
