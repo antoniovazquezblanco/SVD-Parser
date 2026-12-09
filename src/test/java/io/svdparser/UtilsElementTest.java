@@ -149,6 +149,19 @@ class UtilsElementTest {
 	}
 
 	@Test
+	void testBitRange() throws ParserConfigurationException, SAXException, IOException {
+		Element field = parse("<field><name>MODE</name><bitRange>[7:4]</bitRange><lsb>[7:4)</lsb></field>");
+
+		assertEquals(new UtilsSchemaType.BitRange(7, 4),
+				UtilsElement.getSingleFirstOrderChildElementBitRange(field, "bitRange"));
+		assertNull(UtilsElement.getSingleFirstOrderChildElementBitRange(field, "msb"));
+
+		SvdParserException e = assertThrows(SvdParserException.class,
+				() -> UtilsElement.getSingleFirstOrderChildElementBitRange(field, "lsb"));
+		assertEquals("/field[MODE]/lsb: Invalid bitRangeType value: \"[7:4)\"", e.getMessage());
+	}
+
+	@Test
 	void testInt() throws ParserConfigurationException, SAXException, IOException {
 		assertEquals(32, intOf("32"));
 		assertEquals(32, intOf("0x20"));

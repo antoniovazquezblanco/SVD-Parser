@@ -120,6 +120,20 @@ final class UtilsElement {
 				text -> parseScaledNonNegativeInteger(text, Long.SIZE - 1).longValue()));
 	}
 
+	/**
+	 * Get the value of a single first order child element of type bitRangeType.
+	 *
+	 * @param parent The parent element.
+	 * @param name   The tag name of the child element.
+	 * @return The value of the child element, or null if there is none.
+	 * @throws SvdParserException if there is more than one such child element, or
+	 *                            its text is not a valid bit range.
+	 */
+	static UtilsSchemaType.BitRange getSingleFirstOrderChildElementBitRange(Element parent, String name)
+			throws SvdParserException {
+		return parseSingleFirstOrderChildElement(parent, name, UtilsSchemaType::parseBitRangeType);
+	}
+
 	// Parse the text of a single first order child element, or return null if
 	// there is none. A parsing error is reported with the path of the element.
 	private static <T> T parseSingleFirstOrderChildElement(Element parent, String name, Function<String, T> parser)

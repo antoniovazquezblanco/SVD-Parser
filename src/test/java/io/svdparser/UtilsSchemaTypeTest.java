@@ -318,4 +318,42 @@ class UtilsSchemaTypeTest {
 		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("0x1"));
 		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBoolean("#1"));
 	}
+
+	@Test
+	void testBitRangeValues() throws SvdParserException {
+		assertEquals(new UtilsSchemaType.BitRange(7, 0), UtilsSchemaType.parseBitRangeType("[7:0]"));
+		assertEquals(new UtilsSchemaType.BitRange(31, 16), UtilsSchemaType.parseBitRangeType("[31:16]"));
+		assertEquals(new UtilsSchemaType.BitRange(5, 5), UtilsSchemaType.parseBitRangeType("[5:5]"));
+		// A bit position has one or two digits, so it may have a leading zero.
+		assertEquals(new UtilsSchemaType.BitRange(15, 8), UtilsSchemaType.parseBitRangeType("[15:08]"));
+		// The type goes up to bit 69, and does not check the order of the bits.
+		assertEquals(new UtilsSchemaType.BitRange(69, 64), UtilsSchemaType.parseBitRangeType("[69:64]"));
+		assertEquals(new UtilsSchemaType.BitRange(0, 7), UtilsSchemaType.parseBitRangeType("[0:7]"));
+	}
+
+	@Test
+	void testBitRangeWhitespaceIsIgnored() throws SvdParserException {
+		assertEquals(new UtilsSchemaType.BitRange(7, 0), UtilsSchemaType.parseBitRangeType("  [7:0]\n"));
+	}
+
+	@Test
+	void testBitRangeInvalidValues() {
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType(null));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType(""));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("7:0"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[7:0"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[7]"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[7-0]"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[:0]"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[7:0][3:0]"));
+
+		// Not part of the type: whitespace inside, other number formats, and bit
+		// positions above 69.
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[7 : 0]"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[0x7:0x0]"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[-1:0]"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[70:0]"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[100:99]"));
+		assertThrows(SvdParserException.class, () -> UtilsSchemaType.parseBitRangeType("[007:0]"));
+	}
 }

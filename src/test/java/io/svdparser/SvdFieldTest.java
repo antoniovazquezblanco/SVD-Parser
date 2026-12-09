@@ -70,6 +70,65 @@ class SvdFieldTest {
 		assertEquals("/field[MODE]/lsb: Invalid scaledNonNegativeInteger value: \"-1\"", e.getMessage());
 	}
 
+	@Test
+	void testMissingBitPositionIsRejected() {
+		assertRejected("<name>MODE</name>", "/field[MODE]: Missing bit position");
+
+		// Half of a style is not enough. The schema makes bitWidth optional, but does
+		// not say what width the field then has.
+		assertRejected("<name>MODE</name><bitOffset>4</bitOffset>", "/field[MODE]: Missing bitWidth element");
+		assertRejected("<name>MODE</name><bitWidth>3</bitWidth>", "/field[MODE]: Missing bitOffset element");
+		assertRejected("<name>MODE</name><lsb>4</lsb>", "/field[MODE]: Missing msb element");
+		assertRejected("<name>MODE</name><msb>6</msb>", "/field[MODE]: Missing lsb element");
+	}
+
+	@Test
+	void testMoreThanOneBitPositionStyleIsRejected() {
+		String message = "/field[MODE]: More than one bit position style";
+
+		assertRejected("<name>MODE</name><bitOffset>4</bitOffset><bitWidth>3</bitWidth><lsb>4</lsb><msb>6</msb>",
+				message);
+		assertRejected("<name>MODE</name><lsb>4</lsb><msb>6</msb><bitRange>[6:4]</bitRange>", message);
+		assertRejected("<name>MODE</name><bitOffset>4</bitOffset><bitRange>[6:4]</bitRange>", message);
+	}
+
+	@Test
+	void testEmptyBitPositionIsRejected() {
+		assertRejected("<name>MODE</name><lsb>6</lsb><msb>4</msb>", "/field[MODE]: msb is below lsb");
+		assertRejected("<name>MODE</name><bitRange>[4:6]</bitRange>", "/field[MODE]: msb is below lsb");
+		assertRejected("<name>MODE</name><bitOffset>4</bitOffset><bitWidth>0</bitWidth>",
+				"/field[MODE]/bitWidth: The width of a field cannot be 0");
+	}
+
+	@Test
+	void testBitPositionLimit() throws SAXException, IOException, ParserConfigurationException, SvdParserException {
+		// A field can reach bit 63 and no further.
+		assertEquals(63, fieldOf("<name>MODE</name><lsb>0</lsb><msb>63</msb>").getMsb());
+		assertEquals(64, fieldOf("<name>MODE</name><bitOffset>0</bitOffset><bitWidth>64</bitWidth>").getBitWidth());
+		assertEquals(63, fieldOf("<name>MODE</name><bitRange>[63:32]</bitRange>").getMsb());
+
+		String message = "/field[MODE]: A field cannot go above bit 63";
+		assertRejected("<name>MODE</name><lsb>0</lsb><msb>64</msb>", message);
+		assertRejected("<name>MODE</name><bitOffset>60</bitOffset><bitWidth>5</bitWidth>", message);
+		assertRejected("<name>MODE</name><bitRange>[69:64]</bitRange>", message);
+		// The biggest numbers do not wrap around to a negative width.
+		assertRejected("<name>MODE</name><lsb>0</lsb><msb>0x7FFFFFFF</msb>", message);
+		assertRejected("<name>MODE</name><bitOffset>0x7FFFFFFF</bitOffset><bitWidth>0x7FFFFFFF</bitWidth>", message);
+	}
+
+	@Test
+	void testInvalidBitRangeIsRejected() {
+		assertRejected("<name>MODE</name><bitRange>[100:99]</bitRange>",
+				"/field[MODE]/bitRange: Invalid bitRangeType value: \"[100:99]\"");
+		assertRejected("<name>MODE</name><bitRange>6:4</bitRange>",
+				"/field[MODE]/bitRange: Invalid bitRangeType value: \"6:4\"");
+	}
+
+	private static void assertRejected(String children, String message) {
+		SvdParserException e = assertThrows(SvdParserException.class, () -> fieldOf(children));
+		assertEquals(message, e.getMessage());
+	}
+
 	private static void assertBitPosition(SvdField field, String name, int bitOffset, int bitWidth) {
 		assertEquals(name, field.getName());
 		assertEquals(bitOffset, field.getBitOffset());

@@ -6,8 +6,6 @@ package io.svdparser;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.w3c.dom.Element;
 
@@ -15,7 +13,8 @@ import org.w3c.dom.Element;
  * This class represents a field within a register.
  */
 public class SvdField {
-	private static final Pattern BIT_RANGE_PATTERN = Pattern.compile("\\[(\\d+):(\\d+)\\]");
+	// A field is limited to 64 bits, as no SVD quantity is wider than that.
+	private static final int MAX_BIT = 63;
 
 	private String mName;
 	private String mDescription;
@@ -47,42 +46,43 @@ public class SvdField {
 		// Get description
 		String description = UtilsElement.getSingleFirstOrderChildElementText(el, "description");
 
-		// Bit positioning can be specified in three ways: bitRangeLsbMsbStyle,
-		// bitRangeOffsetWidthStyle, bitRangePattern
-		Integer bitOffset = null;
-		Integer bitWidth = null;
+		// The bit position is given in exactly one of three styles: bitOffset and
+		// bitWidth, lsb and msb, or bitRange.
+		boolean offsetWidthStyle = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "bitOffset") != null
+				|| UtilsElement.getSingleFirstOrderChildElementByTagName(el, "bitWidth") != null;
+		boolean lsbMsbStyle = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "lsb") != null
+				|| UtilsElement.getSingleFirstOrderChildElementByTagName(el, "msb") != null;
+		UtilsSchemaType.BitRange bitRange = UtilsElement.getSingleFirstOrderChildElementBitRange(el, "bitRange");
+		int styles = (offsetWidthStyle ? 1 : 0) + (lsbMsbStyle ? 1 : 0) + (bitRange != null ? 1 : 0);
+		if (styles == 0)
+			throw new SvdParserException(UtilsElement.getElementPath(el) + ": Missing bit position");
+		if (styles > 1)
+			throw new SvdParserException(UtilsElement.getElementPath(el) + ": More than one bit position style");
 
-		// Try to parse bitRangeOffsetWidthStyle
-		Integer offset = UtilsElement.getSingleFirstOrderChildElementInt(el, "bitOffset");
-		Integer width = UtilsElement.getSingleFirstOrderChildElementInt(el, "bitWidth");
-		if (offset != null && width != null) {
-			bitOffset = offset;
-			bitWidth = width;
+		// The first and last bit are kept as long so that their sum cannot overflow.
+		long firstBit;
+		long lastBit;
+		if (offsetWidthStyle) {
+			firstBit = UtilsElement.getRequiredSingleFirstOrderChildElementInt(el, "bitOffset");
+			int width = UtilsElement.getRequiredSingleFirstOrderChildElementInt(el, "bitWidth");
+			if (width == 0)
+				throw new SvdParserException(
+						UtilsElement.getElementPath(el) + "/bitWidth: The width of a field cannot be 0");
+			lastBit = firstBit + width - 1;
+		} else if (lsbMsbStyle) {
+			firstBit = UtilsElement.getRequiredSingleFirstOrderChildElementInt(el, "lsb");
+			lastBit = UtilsElement.getRequiredSingleFirstOrderChildElementInt(el, "msb");
+		} else {
+			firstBit = bitRange.lsb();
+			lastBit = bitRange.msb();
 		}
-
-		// Try to parse bitRangeLsbMsbStyle
-		if (bitOffset == null || bitWidth == null) {
-			Integer lsb = UtilsElement.getSingleFirstOrderChildElementInt(el, "lsb");
-			Integer msb = UtilsElement.getSingleFirstOrderChildElementInt(el, "msb");
-			if (lsb != null && msb != null) {
-				bitOffset = lsb;
-				bitWidth = msb - lsb + 1;
-			}
-		}
-
-		// Try to parse bitRangePattern
-		if (bitOffset == null || bitWidth == null) {
-			String bitRange = UtilsElement.getSingleFirstOrderChildElementText(el, "bitRange");
-			if (bitRange != null) {
-				Matcher matcher = BIT_RANGE_PATTERN.matcher(bitRange);
-				if (matcher.matches()) {
-					int msb = Integer.parseInt(matcher.group(1));
-					int lsb = Integer.parseInt(matcher.group(2));
-					bitOffset = lsb;
-					bitWidth = msb - lsb + 1;
-				}
-			}
-		}
+		if (lastBit < firstBit)
+			throw new SvdParserException(UtilsElement.getElementPath(el) + ": msb is below lsb");
+		if (lastBit > MAX_BIT)
+			throw new SvdParserException(
+					UtilsElement.getElementPath(el) + ": A field cannot go above bit " + MAX_BIT);
+		int bitOffset = (int) firstBit;
+		int bitWidth = (int) (lastBit - firstBit + 1);
 
 		// Parse access
 		SvdAccess access = defaultAccess;
@@ -133,7 +133,7 @@ public class SvdField {
 	/**
 	 * Get the bit offset of the field.
 	 *
-	 * @return The bit offset, or null if not specified.
+	 * @return The bit offset.
 	 */
 	public Integer getBitOffset() {
 		return mBitOffset;
@@ -142,7 +142,7 @@ public class SvdField {
 	/**
 	 * Get the bit width of the field.
 	 *
-	 * @return The bit width, or null if not specified.
+	 * @return The bit width, which is 1 or more.
 	 */
 	public Integer getBitWidth() {
 		return mBitWidth;
@@ -151,7 +151,7 @@ public class SvdField {
 	/**
 	 * Get the least significant bit position of the field.
 	 *
-	 * @return The LSB position, or null if not specified.
+	 * @return The LSB position.
 	 */
 	public Integer getLsb() {
 		return mBitOffset;
@@ -160,22 +160,18 @@ public class SvdField {
 	/**
 	 * Get the most significant bit position of the field.
 	 *
-	 * @return The MSB position, or null if not specified.
+	 * @return The MSB position.
 	 */
 	public Integer getMsb() {
-		if (mBitOffset == null || mBitWidth == null)
-			return null;
 		return mBitOffset + mBitWidth - 1;
 	}
 
 	/**
 	 * Get the bit range string of the field.
 	 *
-	 * @return The bit range string (e.g., "[7:0]"), or null if not specified.
+	 * @return The bit range string (e.g., "[7:0]").
 	 */
 	public String getBitRange() {
-		if (mBitOffset == null || mBitWidth == null)
-			return null;
 		int msb = getMsb();
 		int lsb = getLsb();
 		return "[" + msb + ":" + lsb + "]";
