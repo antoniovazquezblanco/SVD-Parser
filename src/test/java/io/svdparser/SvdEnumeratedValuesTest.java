@@ -143,6 +143,16 @@ class SvdEnumeratedValuesTest {
 		assertThrows(SvdParserException.class, () -> enumeratedValueOf("#" + "x".repeat(64)));
 	}
 
+	@Test
+	void testEnumeratedValueWithoutNameIsRejected() throws ParserConfigurationException {
+		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+		Element el = doc.createElement("enumeratedValue");
+		el.appendChild(doc.createElement("value")).setTextContent("1");
+
+		SvdParserException e = assertThrows(SvdParserException.class, () -> SvdEnumeratedValue.fromElement(el));
+		assertEquals("/enumeratedValue: Missing name element", e.getMessage());
+	}
+
 	private static SvdEnumeratedValue enumeratedValueOf(String value)
 			throws ParserConfigurationException, SvdParserException {
 		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();

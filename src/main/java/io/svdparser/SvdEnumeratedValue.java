@@ -32,19 +32,14 @@ public class SvdEnumeratedValue {
 		if (!el.getNodeName().equals("enumeratedValue"))
 			throw new SvdParserException("Cannot build an SvdEnumeratedValue from a " + el.getNodeName() + " node!");
 
-		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
-		String name = nameElement.getTextContent();
+		String name = UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "name");
 
-		String description = null;
-		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
-		if (descriptionElement != null)
-			description = descriptionElement.getTextContent();
+		String description = UtilsElement.getSingleFirstOrderChildElementText(el, "description");
 
 		Long value = null;
 		Long dontCareMask = null;
-		Element valueElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "value");
-		if (valueElement != null) {
-			String text = valueElement.getTextContent();
+		String text = UtilsElement.getSingleFirstOrderChildElementText(el, "value");
+		if (text != null) {
 			UtilsSchemaType.MaskedValue parsed = UtilsSchemaType.parseEnumeratedValueDataType(text);
 			// A Long holds 63 bits before it turns negative.
 			if (parsed.value().bitLength() >= Long.SIZE || parsed.dontCareMask().bitLength() >= Long.SIZE)
@@ -53,10 +48,9 @@ public class SvdEnumeratedValue {
 			dontCareMask = parsed.dontCareMask().longValue();
 		}
 
-		Boolean isDefault = false;
-		Element isDefaultElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "isDefault");
-		if (isDefaultElement != null)
-			isDefault = UtilsSchemaType.parseBoolean(isDefaultElement.getTextContent());
+		Boolean isDefault = UtilsElement.getSingleFirstOrderChildElementBoolean(el, "isDefault");
+		if (isDefault == null)
+			isDefault = false;
 
 		return new SvdEnumeratedValue(name, description, value, dontCareMask, isDefault);
 	}
