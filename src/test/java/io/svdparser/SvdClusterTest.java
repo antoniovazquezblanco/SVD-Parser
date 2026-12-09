@@ -5,14 +5,19 @@
 package io.svdparser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.List;
 
+import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Element;
+import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 class SvdClusterTest {
@@ -123,5 +128,23 @@ class SvdClusterTest {
 
 		assertEquals("OUTER_DATA", regs.get(1).getName());
 		assertEquals(0x100, regs.get(1).getOffset());
+	}
+
+	@Test
+	void testMissingElementIsRejected() {
+		SvdParserException e = assertThrows(SvdParserException.class,
+				() -> clusterOf("<addressOffset>0x100</addressOffset>"));
+		assertEquals("/cluster: Missing name element", e.getMessage());
+
+		e = assertThrows(SvdParserException.class, () -> clusterOf("<name>CH</name>"));
+		assertEquals("/cluster[CH]: Missing addressOffset element", e.getMessage());
+	}
+
+	// The registers of a cluster with the given child elements.
+	private static List<SvdRegister> clusterOf(String children)
+			throws SAXException, IOException, ParserConfigurationException, SvdParserException {
+		Element el = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+				.parse(new InputSource(new StringReader("<cluster>" + children + "</cluster>"))).getDocumentElement();
+		return SvdCluster.fromElement(el, 32, null);
 	}
 }
