@@ -59,33 +59,32 @@ public class SvdRegister {
 			throw new SvdParserException("Cannot build an SvdRegister from a " + el.getNodeName() + " node!");
 
 		// Parse dim elements
-		Element dimElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dim");
-		Integer dim = (dimElement != null) ? Integer.decode(dimElement.getTextContent()) : 1;
-		Element dimIncrementElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
-		Integer dimIncrement = (dimIncrementElement != null) ? Integer.decode(dimIncrementElement.getTextContent()) : 0;
+		Integer dim = UtilsElement.getSingleFirstOrderChildElementInt(el, "dim");
+		if (dim == null)
+			dim = 1;
+		Integer dimIncrement = UtilsElement.getSingleFirstOrderChildElementInt(el, "dimIncrement");
+		if (dimIncrement == null)
+			dimIncrement = 0;
 
 		// Get a name
-		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
-		String name = nameElement.getTextContent();
+		String name = UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "name");
 
 		// Get a description
-		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
-		String description = (descriptionElement != null) ? descriptionElement.getTextContent() : null;
+		String description = UtilsElement.getSingleFirstOrderChildElementText(el, "description");
 
 		// Get the size
-		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
-		if (sizeElement != null)
-			defaultSize = Integer.decode(sizeElement.getTextContent());
+		Integer size = UtilsElement.getSingleFirstOrderChildElementInt(el, "size");
+		if (size != null)
+			defaultSize = size;
 
 		// Get the offset
-		Element offsetElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "addressOffset");
-		Integer offset = Integer.decode(offsetElement.getTextContent());
+		Integer offset = UtilsElement.getRequiredSingleFirstOrderChildElementInt(el, "addressOffset");
 
 		// Parse access (register-level overrides inherited default)
 		SvdAccess access = defaultAccess;
-		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
-		if (accessElement != null)
-			access = SvdAccess.fromString(accessElement.getTextContent());
+		String accessText = UtilsElement.getSingleFirstOrderChildElementText(el, "access");
+		if (accessText != null)
+			access = SvdAccess.fromString(accessText);
 
 		// Parse fields
 		List<SvdField> fields = new ArrayList<SvdField>();
