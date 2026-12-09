@@ -65,23 +65,24 @@ public class SvdCluster {
 			throw new SvdParserException("Cannot build an SvdCluster from a " + el.getNodeName() + " node!");
 
 		// Parse dim elements
-		Element dimElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dim");
-		int dim = (dimElement != null) ? Integer.decode(dimElement.getTextContent()) : 1;
-		Element dimIncrementElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
-		int dimIncrement = (dimIncrementElement != null) ? Integer.decode(dimIncrementElement.getTextContent()) : 0;
+		Integer dim = UtilsElement.getSingleFirstOrderChildElementInt(el, "dim");
+		if (dim == null)
+			dim = 1;
+		Integer dimIncrement = UtilsElement.getSingleFirstOrderChildElementInt(el, "dimIncrement");
+		if (dimIncrement == null)
+			dimIncrement = 0;
 
 		// Parse name and address offset
-		String name = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name").getTextContent();
-		int clusterOffset = Integer
-				.decode(UtilsElement.getSingleFirstOrderChildElementByTagName(el, "addressOffset").getTextContent());
+		String name = UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "name");
+		int clusterOffset = UtilsElement.getRequiredSingleFirstOrderChildElementInt(el, "addressOffset");
 
 		// Parse size/access overrides from the cluster
-		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
-		if (sizeElement != null)
-			defaultSize = Integer.decode(sizeElement.getTextContent());
-		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
-		if (accessElement != null)
-			defaultAccess = SvdAccess.fromString(accessElement.getTextContent());
+		Integer size = UtilsElement.getSingleFirstOrderChildElementInt(el, "size");
+		if (size != null)
+			defaultSize = size;
+		String accessText = UtilsElement.getSingleFirstOrderChildElementText(el, "access");
+		if (accessText != null)
+			defaultAccess = SvdAccess.fromString(accessText);
 
 		List<SvdRegister> registers = new ArrayList<>();
 		for (int i = 0; i < dim; i++) {

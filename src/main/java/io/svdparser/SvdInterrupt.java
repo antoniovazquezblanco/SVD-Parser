@@ -30,16 +30,12 @@ public class SvdInterrupt {
 		if (!el.getNodeName().equals("interrupt"))
 			throw new SvdParserException("Cannot build an SvdInterrupt from a " + el.getNodeName() + " node!");
 
-		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
-		String name = nameElement.getTextContent();
+		String name = UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "name");
 
-		String description = null;
-		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
-		if (descriptionElement != null)
-			description = descriptionElement.getTextContent();
+		String description = UtilsElement.getSingleFirstOrderChildElementText(el, "description");
 
-		Element valueElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "value");
-		Integer value = Integer.decode(valueElement.getTextContent());
+		// The value is an xs:integer, which has no accessor yet.
+		Integer value = Integer.decode(UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "value"));
 
 		return new SvdInterrupt(name, description, value);
 	}

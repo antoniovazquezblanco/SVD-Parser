@@ -70,6 +70,18 @@ class SvdEnumeratedValuesTest {
 	}
 
 	@Test
+	void testEnumeratedValuesName() throws ParserConfigurationException, SvdParserException {
+		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+		Element el = doc.createElement("enumeratedValues");
+
+		// The name of a group is optional.
+		assertNull(SvdEnumeratedValues.fromElement(el).getName());
+
+		el.appendChild(doc.createElement("name")).setTextContent("TimerEnable");
+		assertEquals("TimerEnable", SvdEnumeratedValues.fromElement(el).getName());
+	}
+
+	@Test
 	void testEnumeratedValueFormats()
 			throws SAXException, IOException, ParserConfigurationException, SvdParserException {
 		SvdDevice dev = SvdDevice.fromFile(new File("src/test/resources/19_enumerated_value_formats.svd"));
@@ -141,6 +153,16 @@ class SvdEnumeratedValuesTest {
 
 		assertThrows(SvdParserException.class, () -> enumeratedValueOf("0x8000000000000000"));
 		assertThrows(SvdParserException.class, () -> enumeratedValueOf("#" + "x".repeat(64)));
+	}
+
+	@Test
+	void testEnumeratedValueWithoutNameIsRejected() throws ParserConfigurationException {
+		Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+		Element el = doc.createElement("enumeratedValue");
+		el.appendChild(doc.createElement("value")).setTextContent("1");
+
+		SvdParserException e = assertThrows(SvdParserException.class, () -> SvdEnumeratedValue.fromElement(el));
+		assertEquals("/enumeratedValue: Missing name element", e.getMessage());
 	}
 
 	private static SvdEnumeratedValue enumeratedValueOf(String value)

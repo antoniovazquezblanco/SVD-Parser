@@ -80,66 +80,31 @@ public class SvdDevice {
 			throw new SvdParserException("Cannot build an SvdDevice from a " + el.getNodeName() + " node!");
 
 		// Parse device info
-		String vendor = null;
-		Element vendorElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "vendor");
-		if (vendorElement != null)
-			vendor = vendorElement.getTextContent();
-
-		String vendorID = null;
-		Element vendorIDElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "vendorID");
-		if (vendorIDElement != null)
-			vendorID = vendorIDElement.getTextContent();
-
-		String name = null;
-		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
-		if (nameElement != null)
-			name = nameElement.getTextContent();
-
-		String series = null;
-		Element seriesElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "series");
-		if (seriesElement != null)
-			series = seriesElement.getTextContent();
-
-		String version = null;
-		Element versionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "version");
-		if (versionElement != null)
-			version = versionElement.getTextContent();
-
-		String description = null;
-		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
-		if (descriptionElement != null)
-			description = descriptionElement.getTextContent();
-
-		String licenseText = null;
-		Element licenseTextElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "licenseText");
-		if (licenseTextElement != null)
-			licenseText = licenseTextElement.getTextContent();
+		String vendor = UtilsElement.getSingleFirstOrderChildElementText(el, "vendor");
+		String vendorID = UtilsElement.getSingleFirstOrderChildElementText(el, "vendorID");
+		String name = UtilsElement.getSingleFirstOrderChildElementText(el, "name");
+		String series = UtilsElement.getSingleFirstOrderChildElementText(el, "series");
+		String version = UtilsElement.getSingleFirstOrderChildElementText(el, "version");
+		String description = UtilsElement.getSingleFirstOrderChildElementText(el, "description");
+		String licenseText = UtilsElement.getSingleFirstOrderChildElementText(el, "licenseText");
 
 		// Parse CPU info
 		Element cpuElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "cpu");
 		SvdCpu cpu = SvdCpu.fromElement(cpuElement);
 
-		Integer addressUnitBits = null;
-		Element addressUnitBitsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "addressUnitBits");
-		if (addressUnitBitsElement != null)
-			addressUnitBits = Integer.decode(addressUnitBitsElement.getTextContent());
-
-		Integer width = null;
-		Element widthElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "width");
-		if (widthElement != null)
-			width = Integer.decode(widthElement.getTextContent());
+		Integer addressUnitBits = UtilsElement.getSingleFirstOrderChildElementInt(el, "addressUnitBits");
+		Integer width = UtilsElement.getSingleFirstOrderChildElementInt(el, "width");
 
 		// Try to parse a size element
-		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
-		Integer defaultSize = -1;
-		if (sizeElement != null)
-			defaultSize = Integer.decode(sizeElement.getTextContent());
+		Integer defaultSize = UtilsElement.getSingleFirstOrderChildElementInt(el, "size");
+		if (defaultSize == null)
+			defaultSize = -1;
 
 		// Parse device-level access default
 		SvdAccess defaultAccess = null;
-		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
-		if (accessElement != null)
-			defaultAccess = SvdAccess.fromString(accessElement.getTextContent());
+		String accessText = UtilsElement.getSingleFirstOrderChildElementText(el, "access");
+		if (accessText != null)
+			defaultAccess = SvdAccess.fromString(accessText);
 
 		// Parse peripherals info
 		Element peripheralsElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "peripherals");

@@ -36,15 +36,12 @@ public class SvdEnumeratedValues {
 		if (!el.getNodeName().equals("enumeratedValues"))
 			throw new SvdParserException("Cannot build an SvdEnumeratedValues from a " + el.getNodeName() + " node!");
 
-		String name = null;
-		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
-		if (nameElement != null)
-			name = nameElement.getTextContent();
+		String name = UtilsElement.getSingleFirstOrderChildElementText(el, "name");
 
 		SvdEnumeratedValuesUsage usage = SvdEnumeratedValuesUsage.READ_WRITE;
-		Element usageElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "usage");
-		if (usageElement != null)
-			usage = SvdEnumeratedValuesUsage.fromString(usageElement.getTextContent());
+		String usageText = UtilsElement.getSingleFirstOrderChildElementText(el, "usage");
+		if (usageText != null)
+			usage = SvdEnumeratedValuesUsage.fromString(usageText);
 
 		List<SvdEnumeratedValue> values = new ArrayList<>();
 		for (Element valueElement : UtilsElement.getFirstOrderChildElementsByTagName(el, "enumeratedValue"))

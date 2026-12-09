@@ -44,8 +44,7 @@ public class SvdPeripheral {
 
 		// Get a name. The name is parsed first to be able to provide better error msg
 		// on derivedFrom parsing...
-		Element nameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "name");
-		String name = nameElement.getTextContent();
+		String name = UtilsElement.getRequiredSingleFirstOrderChildElementText(el, "name");
 
 		// Check if the peripheral derives from any other...
 		SvdPeripheral derivedFrom = null;
@@ -58,42 +57,34 @@ public class SvdPeripheral {
 		}
 
 		// Parse dim elements
-		Element dimElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dim");
-		Integer dim = (dimElement != null) ? Integer.decode(dimElement.getTextContent()) : 1;
-		Element dimIncrementElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "dimIncrement");
-		Integer dimIncrement = (dimIncrementElement != null) ? Integer.decode(dimIncrementElement.getTextContent()) : 0;
+		Integer dim = UtilsElement.getSingleFirstOrderChildElementInt(el, "dim");
+		if (dim == null)
+			dim = 1;
+		Integer dimIncrement = UtilsElement.getSingleFirstOrderChildElementInt(el, "dimIncrement");
+		if (dimIncrement == null)
+			dimIncrement = 0;
 
 		// Get version
-		String version = null;
-		Element versionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "version");
-		if (versionElement != null)
-			version = versionElement.getTextContent();
+		String version = UtilsElement.getSingleFirstOrderChildElementText(el, "version");
 
 		// Get description
-		String description = null;
-		Element descriptionElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "description");
-		if (descriptionElement != null)
-			description = descriptionElement.getTextContent();
+		String description = UtilsElement.getSingleFirstOrderChildElementText(el, "description");
 
 		// Get group name
-		String groupName = null;
-		Element groupNameElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "groupName");
-		if (groupNameElement != null)
-			groupName = groupNameElement.getTextContent();
+		String groupName = UtilsElement.getSingleFirstOrderChildElementText(el, "groupName");
 
 		// Get the base addr
-		Element baseAddrElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "baseAddress");
-		Long baseAddr = Long.decode(baseAddrElement.getTextContent());
+		Long baseAddr = UtilsElement.getRequiredSingleFirstOrderChildElementLong(el, "baseAddress");
 
 		// Try to parse a size element
-		Element sizeElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "size");
-		if (sizeElement != null)
-			defaultSize = Integer.decode(sizeElement.getTextContent());
+		Integer size = UtilsElement.getSingleFirstOrderChildElementInt(el, "size");
+		if (size != null)
+			defaultSize = size;
 
 		// Peripheral-level access overrides the device default
-		Element accessElement = UtilsElement.getSingleFirstOrderChildElementByTagName(el, "access");
-		if (accessElement != null)
-			defaultAccess = SvdAccess.fromString(accessElement.getTextContent());
+		String accessText = UtilsElement.getSingleFirstOrderChildElementText(el, "access");
+		if (accessText != null)
+			defaultAccess = SvdAccess.fromString(accessText);
 
 		// Parse address blocks
 		List<SvdAddressBlock> addressBlocks = new ArrayList<>();
