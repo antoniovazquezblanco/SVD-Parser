@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device schemaVersion="1.3" xmlns:xs="http://www.w3.org/2001/XMLSchema-instance">
+  <name>DerivedFromTest</name>
+  <version>1.0</version>
+  <description>Test device for peripherals derived from another peripheral</description>
+  <!--
+    A derived peripheral inherits the data of the peripheral it derives from, and
+    the elements it specifies itself override the inherited ones.
+  -->
+  <addressUnitBits>8</addressUnitBits>
+  <width>32</width>
+  <size>32</size>
+  <peripherals>
+    <peripheral>
+      <name>BASE</name>
+      <description>Peripheral the others derive from</description>
+      <baseAddress>0x40010000</baseAddress>
+      <addressBlock>
+        <offset>0x0</offset>
+        <size>0x10</size>
+        <usage>registers</usage>
+      </addressBlock>
+      <interrupt>
+        <name>BASE_IRQ</name>
+        <description>Interrupt of the base peripheral</description>
+        <value>1</value>
+      </interrupt>
+      <registers>
+        <cluster>
+          <name>CH</name>
+          <description>Channel</description>
+          <addressOffset>0x8</addressOffset>
+          <register>
+            <name>CONFIG</name>
+            <description>Channel configuration</description>
+            <addressOffset>0x0</addressOffset>
+          </register>
+        </cluster>
+        <register>
+          <name>CTRL</name>
+          <description>Control register</description>
+          <addressOffset>0x0</addressOffset>
+        </register>
+        <register>
+          <name>STATUS</name>
+          <description>Status register</description>
+          <addressOffset>0x4</addressOffset>
+        </register>
+      </registers>
+    </peripheral>
+    <peripheral derivedFrom="BASE">
+      <name>INHERIT</name>
+      <baseAddress>0x40020000</baseAddress>
+    </peripheral>
+    <peripheral derivedFrom="BASE">
+      <name>OWN_BLOCK</name>
+      <baseAddress>0x40030000</baseAddress>
+      <addressBlock>
+        <offset>0x0</offset>
+        <size>0x20</size>
+        <usage>registers</usage>
+      </addressBlock>
+    </peripheral>
+    <peripheral derivedFrom="BASE">
+      <name>OWN_IRQ</name>
+      <baseAddress>0x40040000</baseAddress>
+      <interrupt>
+        <name>OWN_IRQ</name>
+        <description>Interrupt of the derived peripheral</description>
+        <value>2</value>
+      </interrupt>
+    </peripheral>
+    <peripheral derivedFrom="BASE">
+      <name>OWN_REGS</name>
+      <baseAddress>0x40050000</baseAddress>
+      <registers>
+        <cluster>
+          <name>CH</name>
+          <description>Channel</description>
+          <addressOffset>0x8</addressOffset>
+          <register>
+            <name>CONFIG</name>
+            <description>Redefined channel configuration</description>
+            <addressOffset>0x0</addressOffset>
+            <size>16</size>
+          </register>
+        </cluster>
+        <register>
+          <name>CTRL</name>
+          <description>Redefined control register</description>
+          <addressOffset>0x0</addressOffset>
+          <size>8</size>
+        </register>
+        <register>
+          <name>EXTRA</name>
+          <description>Register the base peripheral does not have</description>
+          <addressOffset>0xC</addressOffset>
+        </register>
+      </registers>
+    </peripheral>
+    <peripheral derivedFrom="BASE">
+      <dim>2</dim>
+      <dimIncrement>0x1000</dimIncrement>
+      <name>ARRAY%s</name>
+      <baseAddress>0x40060000</baseAddress>
+      <interrupt>
+        <name>ARRAY_IRQ</name>
+        <description>Interrupt of the derived peripherals</description>
+        <value>3</value>
+      </interrupt>
+    </peripheral>
+  </peripherals>
+</device>
