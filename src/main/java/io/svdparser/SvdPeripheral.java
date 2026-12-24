@@ -5,12 +5,29 @@
 package io.svdparser;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.w3c.dom.Element;
 
 /**
  * This class represents a device peripheral.
+ *
+ * <p>
+ * A peripheral may derive from another one with the {@code derivedFrom}
+ * attribute. It then inherits the data of that peripheral, and the elements it
+ * specifies itself override the inherited ones:
+ * </p>
+ * <ul>
+ * <li>Its version, description and group name replace the inherited ones.</li>
+ * <li>If it has any address block, its address blocks replace all the inherited
+ * ones. The same applies to its interrupts.</li>
+ * <li>A register of its own replaces the inherited register of the same name.
+ * The other inherited registers are kept, and its registers with a new name are
+ * added after them. Registers in a cluster are matched by their name with the
+ * cluster prefix, such as {@code CH_CONFIG}.</li>
+ * </ul>
  */
 public class SvdPeripheral {
 	private String mName;
@@ -134,13 +151,33 @@ public class SvdPeripheral {
 			mVersion = (mVersion != null) ? mVersion : derivedFrom.getVersion();
 			mDescription = (mDescription != null) ? mDescription : derivedFrom.getDescription();
 			mGroupName = (mGroupName != null) ? mGroupName : derivedFrom.getGroupName();
-			mAddressBlocks.addAll(derivedFrom.getAddressBlocks());
-			mInterrupts.addAll(derivedFrom.getInterrupts());
-			mRegisters.addAll(derivedFrom.getRegisters());
+			// Its own address blocks and interrupts replace the inherited ones.
+			if (addressBlocks.isEmpty())
+				addressBlocks = derivedFrom.getAddressBlocks();
+			if (interrupts.isEmpty())
+				interrupts = derivedFrom.getInterrupts();
+			registers = overrideRegisters(derivedFrom.getRegisters(), registers);
 		}
 		mAddressBlocks.addAll(addressBlocks);
 		mInterrupts.addAll(interrupts);
 		mRegisters.addAll(registers);
+	}
+
+	// Get the registers of a derived peripheral: the inherited ones, each replaced
+	// by the own register of the same name if there is one, followed by the own
+	// registers that have a new name.
+	private static List<SvdRegister> overrideRegisters(List<SvdRegister> inherited, List<SvdRegister> own) {
+		Map<String, SvdRegister> ownByName = new LinkedHashMap<>();
+		for (SvdRegister register : own)
+			ownByName.put(register.getName(), register);
+
+		List<SvdRegister> registers = new ArrayList<>();
+		for (SvdRegister register : inherited) {
+			SvdRegister replacement = ownByName.remove(register.getName());
+			registers.add((replacement != null) ? replacement : register);
+		}
+		registers.addAll(ownByName.values());
+		return registers;
 	}
 
 	/**
